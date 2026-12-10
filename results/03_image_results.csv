@@ -1,0 +1,4 @@
+Model,Input,Trainable params,Training time (s),MAE,1-MAE,R2,Pearson r
+A. CNN from scratch,face images,1568321,188.5,0.1123,0.8877,0.1222,0.3668
+B. MobileNetV2 frozen (feature extractor),face images,1281,141.7,0.1086,0.8914,0.1647,0.4075
+C. MobileNetV2 fine-tuned,face images,1527681,269.2,0.1095,0.8905,0.1639,0.4167

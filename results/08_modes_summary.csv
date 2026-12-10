@@ -1,0 +1,6 @@
+mode,val_mean,val_std,position_params
+none,0.92147,0.00144,0
+table,0.92143,0.00153,124
+spectral,0.92083,0.00215,64
+spectral+fft,0.9205,0.00035,64
+rope,0.92027,0.00117,0

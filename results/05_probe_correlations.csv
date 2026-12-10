@@ -1,0 +1,8 @@
+,with true score,with model prediction,coachable
+smiling,0.051,0.053,yes
+looking at camera,0.381,0.509,yes
+well lit,0.386,0.548,no
+high quality,0.29,0.302,no
+young,0.036,0.145,no
+female,0.099,0.19,no
+makeup,0.128,0.218,no

@@ -1,0 +1,4 @@
+Model,Input,MAE,1-MAE,R2,Pearson r
+0. Mean predictor,nothing,0.1218,0.8782,-0.0076,0.0
+1. Ridge regression (alpha=100),face features,0.1053,0.8947,0.2304,0.485
+2. MLP (Keras),face features,0.1065,0.8935,0.2154,0.4685

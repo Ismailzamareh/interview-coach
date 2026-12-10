@@ -1,0 +1,16 @@
+mode,seed,val_acc,position_params
+none,0,0.9204,0
+table,0,0.9211,124
+rope,0,0.9216,0
+spectral,0,0.9216,64
+spectral+fft,0,0.9203,64
+none,1,0.9231,0
+table,1,0.9231,124
+rope,1,0.9198,0
+spectral,1,0.9225,64
+spectral+fft,1,0.9203,64
+none,2,0.9209,0
+table,2,0.9201,124
+rope,2,0.9194,0
+spectral,2,0.9184,64
+spectral+fft,2,0.9209,64

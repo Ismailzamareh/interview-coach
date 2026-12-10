@@ -1,0 +1,12 @@
+model,A_official,B_person
+stacking,0.9253,0.9225
+all,0.9243,0.9223
+MLP modern: AdamW + cosine + Huber,0.9222,
+MLP course: Adam + MSE,0.9217,
+face,0.92,0.9146
+MLP course: Adam + MAE,0.9193,
+scene,0.9175,0.9132
+wavlm,0.9049,0.903
+egemaps,0.8961,0.8927
+text,0.8869,0.8845
+mean (no model),0.883,0.8788

@@ -1,0 +1,17 @@
+protocol,model,test_acc,ci_low,ci_high,final
+A_official,mean (no model),0.88173,0.87774,0.88554,False
+A_official,face,0.92071,0.91802,0.92334,False
+A_official,scene,0.91761,0.91479,0.92029,False
+A_official,wavlm,0.90474,0.90134,0.90791,False
+A_official,egemaps,0.89563,0.89219,0.89883,False
+A_official,text,0.88631,0.88266,0.88973,False
+A_official,all,0.92605,0.9234,0.92864,False
+A_official,stacking,0.9264,0.92375,0.92893,True
+B_person,mean (no model),0.87847,0.87356,0.88293,False
+B_person,face,0.91602,0.91257,0.91923,False
+B_person,scene,0.91171,0.90801,0.91499,False
+B_person,wavlm,0.89987,0.89606,0.90379,False
+B_person,egemaps,0.8901,0.8858,0.89401,False
+B_person,text,0.88367,0.87907,0.88786,False
+B_person,all,0.9214,0.91815,0.92441,False
+B_person,stacking,0.92208,0.91892,0.92506,True

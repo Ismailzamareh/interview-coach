@@ -1,0 +1,4 @@
+Input,MAE,1-MAE,R2,Pearson r
+Appearance and image only (not coachable),0.1106,0.8894,0.149,0.3915
+"Smiling + looking at camera (coachable, CLIP)",0.1115,0.8885,0.1434,0.3885
+Behaviour features (notebook 2),0.1053,0.8947,0.2304,0.485

@@ -1,0 +1,17 @@
+# Step 6 on a Mac (Apple Silicon). Install inside a virtual environment.
+kaggle>=1.7
+mediapipe>=0.10.14
+opencv-python-headless
+opensmile
+torch
+transformers
+sentence-transformers
+pandas
+numpy
+scikit-learn
+six
+# live demo (app/live_demo.py)
+sounddevice
+pillow
+arabic-reshaper
+python-bidi

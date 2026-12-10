@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Interview Coach: Predicting Job-Interview Impressions from Face, Scene and Voice with Frozen Foundation Encoders and Linear Stacking"
+type: software
+authors:
+  - family-names: Zamareh
+    given-names: Ismail
+    affiliation: "Palestine Ahliya University"
+    email: ismail.zamareh@gmail.com
+repository-code: "https://github.com/Ismailzamareh/interview-coach"
+license: Apache-2.0
+date-released: 2026-12-10
+keywords:
+  - first impressions
+  - job interview
+  - multimodal fusion
+  - stacking
+  - CLIP
+  - WavLM
+  - ChaLearn

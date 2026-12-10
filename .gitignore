@@ -1,0 +1,36 @@
+# Data that cannot be shared (ChaLearn licence) or is too large for GitHub
+data/labels.csv
+data/faces/
+data/features/
+data/multimodal/
+data/*.npy
+data/*.npz
+models/
+archive/
+*.mp4
+*.wav
+*.tar
+
+# Python and notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# Secrets
+kaggle.json
+.env
+raw/
+data/transcripts.csv
+.venv/
+_incoming/
+app/sessions/
+
+# Contains ChaLearn labels of individual clips
+results/demo_check.csv
+# Local scratch and build leftovers
+*.aux
+*.log
+*.out
+*.fdb_latexmk
+*.fls

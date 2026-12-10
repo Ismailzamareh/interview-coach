@@ -1,0 +1,21 @@
+\begin{tikzpicture}[font=\scriptsize, node distance=2.5mm,
+  box/.style={draw, rounded corners=1.5pt, align=center, minimum height=5mm, inner sep=2pt},
+  enc/.style={box, fill=blue!7, text width=17mm},
+  rid/.style={box, fill=gray!10, text width=9mm},
+  arr/.style={-{Stealth[length=1.6mm]}}]
+\node[box, text width=11mm, fill=yellow!10] (v) {15\,s clip};
+\node[enc, right=5mm of v, yshift=11mm] (f) {16 face crops\\CLIP ViT-L/14};
+\node[enc, below=1.2mm of f] (s) {4 full frames\\CLIP ViT-L/14};
+\node[enc, below=1.2mm of s] (w) {audio\\WavLM};
+\node[enc, below=1.2mm of w] (e) {audio\\eGeMAPS (88)};
+\node[enc, below=1.2mm of e] (t) {Whisper text\\mpnet};
+\foreach \n in {f,s,w,e,t} \draw[arr] (v.east) -- (\n.west);
+\foreach \n/\l in {f/768,s/768,w/1536,e/88,t/768} {\node[rid, right=3mm of \n] (r\n) {Ridge}; \draw[arr] (\n) -- (r\n);}
+\node[rid, below=1.2mm of rt] (ra) {Ridge\\(all)};
+\node[box, fill=green!8, text width=12mm, right=4mm of rw, yshift=-3mm] (st) {non-neg.\\linear\\stacker};
+\foreach \n in {rf,rs,rw,re,rt,ra} \draw[arr] (\n.east) -- (st.west);
+\node[box, fill=orange!10, text width=13mm, below=3mm of st] (tm) {temporal\\attention\\(16 moments)};
+\draw[arr] (tm) -- (st);
+\node[box, text width=8mm, right=3mm of st] (o) {score};
+\draw[arr] (st) -- (o);
+\end{tikzpicture}

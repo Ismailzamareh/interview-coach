@@ -1,0 +1,6 @@
+Model,MAE gain vs Ridge,95% CI low,95% CI high,Verdict
+Ridge (deep features),-0.0008,-0.0042,0.0026,no clear difference
+MLP (deep features),-0.0014,-0.0051,0.0022,no clear difference
+Ridge (fusion),0.0069,0.0046,0.0092,better than Ridge
+MLP (fusion),0.0075,0.0052,0.0098,better than Ridge
+Fine-tuned (regularized),-0.002,-0.0055,0.0015,no clear difference

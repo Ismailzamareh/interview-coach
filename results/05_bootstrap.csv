@@ -1,0 +1,15 @@
+Compared with,Model,MAE gain,95% CI,Verdict
+Ridge (behaviour),Fusion (MobileNetV2),0.0069,"[0.0046, 0.0092]",better
+Ridge (behaviour),Ridge (CLIP),0.0155,"[0.0119, 0.0191]",better
+Ridge (behaviour),Fusion (CLIP),0.0167,"[0.0138, 0.0195]",better
+Ridge (behaviour),Ridge (DINOv2),0.0053,"[0.0020, 0.0085]",better
+Ridge (behaviour),Fusion (DINOv2),0.0095,"[0.0071, 0.0120]",better
+Ridge (behaviour),Fusion (all three),0.0153,"[0.0126, 0.0180]",better
+Ridge (behaviour),Fine-tuned (BN updated),-0.0032,"[-0.0067, 0.0004]",no clear difference
+Fusion (MobileNetV2),Ridge (behaviour),-0.0069,"[-0.0092, -0.0046]",worse
+Fusion (MobileNetV2),Ridge (CLIP),0.0086,"[0.0054, 0.0116]",better
+Fusion (MobileNetV2),Fusion (CLIP),0.0097,"[0.0075, 0.0122]",better
+Fusion (MobileNetV2),Ridge (DINOv2),-0.0016,"[-0.0043, 0.0010]",no clear difference
+Fusion (MobileNetV2),Fusion (DINOv2),0.0026,"[0.0006, 0.0045]",better
+Fusion (MobileNetV2),Fusion (all three),0.0084,"[0.0066, 0.0103]",better
+Fusion (MobileNetV2),Fine-tuned (BN updated),-0.0101,"[-0.0133, -0.0072]",worse

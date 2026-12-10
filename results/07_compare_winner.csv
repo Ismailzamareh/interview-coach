@@ -1,0 +1,4 @@
+system,test 1-MAE,95% CI
+"Challenge baseline (organisers, 2017)",0.9162,
+Winner: Kaya et al. 2017 (audio + face + scene),0.9209,
+Ours: stacking (face + scene + voice + speech),0.9264,"[0.9238, 0.9289]"

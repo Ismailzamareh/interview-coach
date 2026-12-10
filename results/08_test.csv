@@ -1,0 +1,7 @@
+protocol,model,test_acc,ci_low,ci_high
+A_official,stacking (notebook 07),0.9264,0.92375,0.92893
+A_official,stacking + temporal,0.92696,0.92438,0.92949
+A_official,temporal alone,0.92392,0.92139,0.92647
+B_person,stacking (notebook 07),0.92208,0.91892,0.92506
+B_person,stacking + temporal,0.92231,0.91911,0.92533
+B_person,temporal alone,0.91697,0.91358,0.92036
