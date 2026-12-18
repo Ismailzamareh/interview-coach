@@ -240,7 +240,7 @@ fill(S["Text Placeholder 3"], [
 ])
 geo(S["Text Placeholder 3"], 1.4, 6.85, 8.4, 12.4)
 remove(S["Picture Placeholder 2"])
-picture("hero.png", 1.4, 19.4, 8.4, 4.75, "fig-1-illustration")
+picture("ai_hero.png", 1.4, 19.35, 8.4, 4.75, "fig-1-illustration")
 caption(S["fig-1-caption"], "Figure 1.", P("Video interviews and video CVs are now common in recruitment, but candidates get little feedback regarding their initial impression."), 1.4, 24.25, 8.4)
 
 # ---------------- left column: data & methodology ----------------
@@ -344,7 +344,7 @@ fill(S["Text Placeholder 15"], [
 ])
 geo(S["Text Placeholder 15"], 23.31, y0 + 1.4, 8.45, 5.6)
 remove(S["Picture Placeholder 8"])
-picture("demo.png", 23.31, y0 + 7.15, 8.45, 4.0, "fig-6-demo")
+picture("ai_demo.png", 23.31, y0 + 7.1, 8.45, 4.1, "fig-6-demo")
 caption(S["fig-6-caption"], "Figure 5.", P("The model can now be accessed via live practice demonstration, where its limitations are also shown along with the scores."), 23.31, y0 + 11.25, 8.45)
 
 # references
