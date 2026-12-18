@@ -106,10 +106,12 @@ class Service:
             with self.run_lock:
                 job["state"] = "analysing"
                 rec = analyse_recording(path, self.face_an, self.letterbox, self.score_window,
-                                        progress=lambda f: job.__setitem__("progress", f))
+                                        progress=lambda f: job.__setitem__("progress", f),
+                                        ignore=p.get("ignore", ()))
             if len(rec["updates"]) < 2:
                 raise ValueError("Recording too short: speak for at least 20 seconds. / تحدّث 20 ثانية على الأقل.")
-            report = coach.analyse(rec["updates"], rec["frame_cues"], rec["prosody"])
+            report = coach.analyse(rec["updates"], rec["frame_cues"], rec["prosody"], rec.get("speech"),
+                                   segments=p.get("segments"), frames=rec.get("frames"))
             from PIL import Image
             worst_img = Image.open(io.BytesIO(rec["snaps"][report["worst"]["i"]]))
             best_img = Image.open(io.BytesIO(rec["snaps"][report["best"]["i"]]))
@@ -203,7 +205,17 @@ def make_app(svc):
             return jsonify(ok=False, error="Name, phone number and consent are required. / الاسم ورقم الهاتف والموافقة مطلوبة."), 400
         tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".rec")
         f.save(tmp.name)
-        jid = svc.submit(tmp.name, {"name": name, "phone": phone, "cc": cc})
+        try:
+            ignore = [(float(a), float(b)) for a, b in json.loads(request.form.get("ignore") or "[]")][:50]
+        except (ValueError, TypeError):
+            ignore = []
+        try:
+            segments = [{"q_en": str(g.get("q_en", ""))[:200], "q_ar": str(g.get("q_ar", ""))[:200],
+                         "start": float(g["start"]), "end": float(g["end"])}
+                        for g in json.loads(request.form.get("segments") or "[]")][:10]
+        except (ValueError, TypeError, KeyError):
+            segments = []
+        jid = svc.submit(tmp.name, {"name": name, "phone": phone, "cc": cc, "ignore": ignore, "segments": segments})
         return jsonify(ok=True, job=jid)
 
     @app.get("/api/job/<jid>")

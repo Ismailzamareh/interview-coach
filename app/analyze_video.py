@@ -18,6 +18,9 @@ from app.live_demo import N_FACE, N_SCENE, SAMPLE_RATE, STORE_EVERY, UPDATE_EVER
 
 FPS = 15                 # frames per second used for the analysis
 MAX_SECONDS = 120
+MOUTH_RANGE = 0.025      # jaw movement (max - min of MediaPipe jawOpen) within 1 s that counts as speaking
+SMILE_ON = 0.15          # smile blendshape above this in a frame = a visible smile
+TRIM_END = 1.5           # the last seconds (reaching for Finish) are left out of the indicators
 
 
 def normalise(src, workdir):
@@ -32,9 +35,11 @@ def normalise(src, workdir):
     return vid, audio
 
 
-def analyse_recording(src, face_an, letterbox, score_window, progress=lambda f: None):
+def analyse_recording(src, face_an, letterbox, score_window, progress=lambda f: None, ignore=()):
     """src: the uploaded recording. face_an: app.live_demo.FaceAnalyser. letterbox: src.icoach.multimodal.letterbox.
     score_window(job) -> (result, prosody) from the scorer process.
+    ignore: (start, end) seconds to leave out of the indicators, e.g. just after "Next question" was pressed,
+    when the participant looks down at the screen to click.
     Returns updates, frame_cues, prosody_list, snaps (JPEG bytes, mirrored like the preview)."""
     import cv2
     with tempfile.TemporaryDirectory() as tmp:
@@ -51,6 +56,7 @@ def analyse_recording(src, face_an, letterbox, score_window, progress=lambda f: 
         store = deque()
         eye_hist, smile_hist, light_hist = deque(maxlen=3 * FPS), deque(maxlen=FPS), deque(maxlen=FPS)
         frame_cues = {"eye": [], "smile": [], "light": []}
+        jaw, frame_log = [], []          # frame_log: (t, eye, smile, light|None, jaw, counted) for per-question results
         updates, prosody_list, snaps = [], [], []
         last_store, i, ti = -1e9, 0, 0
         while True:
@@ -65,7 +71,11 @@ def analyse_recording(src, face_an, letterbox, score_window, progress=lambda f: 
             b = face["blend"] if face else {}
             sm = (b.get("mouthSmileLeft", 0) + b.get("mouthSmileRight", 0)) / 2
             eye_hist.append(ec); smile_hist.append(sm)
-            frame_cues["eye"].append(ec); frame_cues["smile"].append(sm)
+            counted = now <= duration - TRIM_END and not any(a <= now <= z for a, z in ignore)
+            jaw.append(float(b.get("jawOpen", 0.0)))
+            if counted:
+                frame_cues["eye"].append(ec); frame_cues["smile"].append(sm)
+            li = None
             if face is not None:
                 h, w = frame.shape[:2]
                 x0, x1 = int(face["xs"].min() * w), int(face["xs"].max() * w)
@@ -73,7 +83,10 @@ def analyse_recording(src, face_an, letterbox, score_window, progress=lambda f: 
                 roi = frame[max(y0, 0):max(y1, 1), max(x0, 0):max(x1, 1)]
                 if roi.size:
                     li = float(cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY).mean())
-                    light_hist.append(li); frame_cues["light"].append(li)
+                    light_hist.append(li)
+                    if counted:
+                        frame_cues["light"].append(li)
+            frame_log.append((now, ec, sm, li, jaw[-1], counted))
             if now - last_store >= STORE_EVERY:
                 last_store = now
                 F = face_an.F
@@ -106,5 +119,13 @@ def analyse_recording(src, face_an, letterbox, score_window, progress=lambda f: 
                 progress(min(0.99, now / duration))
         cap.release()
     progress(1.0)
-    return {"updates": updates, "frame_cues": frame_cues, "prosody": prosody_list, "snaps": snaps,
-            "duration": duration}
+    jaw = np.array(jaw) if jaw else np.zeros(FPS)
+    wins = [jaw[k:k + FPS] for k in range(0, max(1, len(jaw) - FPS + 1), FPS)]
+    active = [float(w.max() - w.min()) > MOUTH_RANGE for w in wins if len(w)]
+    sm = np.array(frame_cues["smile"]) if frame_cues["smile"] else np.zeros(1)
+    speech = {"mouth_active": float(np.mean(active)) if active else 0.0,
+              "jaw_p90": float(np.percentile(jaw, 90)), "jaw_mean": float(jaw.mean()),
+              "smile_time": float((sm > SMILE_ON).mean()),
+              "audio_db": float(20 * np.log10(np.sqrt(np.mean(audio ** 2)) + 1e-9)) if len(audio) else -120.0}
+    return {"updates": updates, "frame_cues": frame_cues, "prosody": prosody_list, "snaps": snaps, "frames": frame_log,
+            "duration": duration, "speech": speech}

@@ -13,7 +13,8 @@ import numpy as np
 
 # ---------------------------------------------------------------- thresholds (same as app/live_demo.py)
 EYE_OK, EYE_GOOD = 0.60, 0.75          # share of frames looking at the camera
-SMILE_OK, SMILE_GOOD = 0.08, 0.18      # MediaPipe smile blendshape, mean of both sides
+SMILE_OK, SMILE_GOOD = 0.08, 0.18      # MediaPipe smile blendshape, mean of both sides (one moment)
+SMILE_TIME_OK, SMILE_TIME_GOOD = 0.10, 0.25   # share of the answer with a visible smile
 LIGHT_OK, LIGHT_GOOD, LIGHT_HIGH = 85, 110, 215   # mean grey level of the face (0-255)
 
 GOOD, OK, WORK = "good", "ok", "work"
@@ -73,6 +74,17 @@ ADVICE = {
     },
 }
 
+SPEECH_MIN = 0.25        # share of 1-second windows in which the jaw moved; below this nobody really spoke
+AUDIO_MIN_DB = -55.0     # whole-recording level; below this the microphone picked up (almost) nothing
+
+ADVICE["speak"] = {
+    "en": ["Answer the question aloud, as in a real interview, for 30-60 seconds.",
+           "Check that the right microphone is selected and not muted."],
+    "ar": ["أجب عن السؤال بصوت مسموع كما في مقابلة حقيقية، لمدة 30-60 ثانية.",
+           "تأكد من اختيار الميكروفون الصحيح وأنه غير مكتوم."],
+}
+LABELS["speak"] = ("Speak your answer", "تحدّث بإجابتك")
+
 # order of importance in the report (light and eye contact first: the strongest cues in the dataset)
 ORDER = ["light", "eye", "loudness", "pitch_variation", "syllable_rate", "pause_length", "smile"]
 
@@ -95,10 +107,11 @@ def visual_indicators(eye, smile, light):
                 "status": st, "high": light > LIGHT_HIGH,
                 "why_en": f"Average brightness of your face: {light:.0f} of 255.",
                 "why_ar": f"متوسط إضاءة وجهك: {light:.0f} من 255."})
-    out.append({"key": "smile", "value": smile, "shown": f"{smile * 100:.0f}%", "target": f"{SMILE_OK * 100:.0f}%+",
-                "status": _status(smile, SMILE_OK, SMILE_GOOD),
-                "why_en": f"Smile strength: {smile * 100:.0f}% on average.",
-                "why_ar": f"قوة الابتسامة: {smile * 100:.0f}% في المتوسط."})
+    out.append({"key": "smile", "value": smile, "shown": f"{smile * 100:.0f}%",
+                "target": f"{SMILE_TIME_OK * 100:.0f}%+",
+                "status": _status(smile, SMILE_TIME_OK, SMILE_TIME_GOOD),
+                "why_en": f"You smiled visibly in {smile * 100:.0f}% of your answer.",
+                "why_ar": f"ظهرت ابتسامتك بوضوح في {smile * 100:.0f}% من وقت إجابتك."})
     return out
 
 
@@ -165,7 +178,7 @@ def band(pct):
     return "Needs practice", "يحتاج إلى تدريب"
 
 
-def analyse(updates, frame_cues, prosody_list):
+def analyse(updates, frame_cues, prosody_list, speech=None, segments=None, frames=None):
     """updates: one dict per model update during the session
          {t, interview_pct, neuroticism_pct, extraversion_pct, eye, smile, light, snap}
        frame_cues: per-frame lists {eye: [...], smile: [...], light: [...]}
@@ -177,7 +190,9 @@ def analyse(updates, frame_cues, prosody_list):
     calm = float(np.mean([u["neuroticism_pct"] for u in updates]))
     energy = float(np.mean([u["extraversion_pct"] for u in updates]))
     eye = float(np.mean(frame_cues["eye"])) if frame_cues["eye"] else 0.0
-    smile = float(np.mean(frame_cues["smile"])) if frame_cues["smile"] else 0.0
+    smile = (speech or {}).get("smile_time")
+    if smile is None:
+        smile = float(np.mean(np.array(frame_cues["smile"]) > 0.15)) if frame_cues["smile"] else 0.0
     light = float(np.mean(frame_cues["light"])) if frame_cues["light"] else 0.0
 
     prosody = {}
@@ -187,10 +202,21 @@ def analyse(updates, frame_cues, prosody_list):
             prosody[key] = {"you": float(np.mean([v["you"] for v in vals])),
                             "top25": vals[0]["top25"], "bottom25": vals[0]["bottom25"]}
 
-    indicators = visual_indicators(eye, smile, light) + voice_indicators(prosody)
+    speech = speech or {}
+    mouth = speech.get("mouth_active", speech.get("mouth_ratio", 1.0))
+    no_speech = mouth < SPEECH_MIN or speech.get("audio_db", 0.0) < AUDIO_MIN_DB
+    # without speech the voice measures describe room noise, not the participant: leave them out
+    indicators = visual_indicators(eye, smile, light) + ([] if no_speech else voice_indicators(prosody))
     by_key = {i["key"]: i for i in indicators}
 
     recs = []
+    if no_speech:
+        recs.append({"key": "speak", "title_en": LABELS["speak"][0], "title_ar": LABELS["speak"][1], "status": WORK,
+                     "why_en": f"Your mouth moved in only {mouth * 100:.0f}% of the recording, so no answer was heard. "
+                               "The voice measures were not used and the score is not meaningful.",
+                     "why_ar": f"تحرّك فمك في {mouth * 100:.0f}% فقط من التسجيل، فلم تُسمع إجابة. "
+                               "لم تُستخدم مقاييس الصوت، والنتيجة غير معبّرة.",
+                     "how_en": ADVICE["speak"]["en"], "how_ar": ADVICE["speak"]["ar"]})
     for key in ORDER:
         ind = by_key.get(key)
         if not ind or ind["status"] == GOOD:
@@ -199,7 +225,7 @@ def analyse(updates, frame_cues, prosody_list):
         recs.append({"key": key, "title_en": LABELS[key][0], "title_ar": LABELS[key][1],
                      "status": ind["status"], "why_en": ind["why_en"], "why_ar": ind["why_ar"],
                      "how_en": adv["en"], "how_ar": adv["ar"]})
-    recs.sort(key=lambda r: 0 if r["status"] == WORK else 1)        # weakest first, keep ORDER inside
+    recs.sort(key=lambda r: (r["key"] != "speak", 0 if r["status"] == WORK else 1))   # weakest first
     strengths = [{"key": i["key"], "en": LABELS[i["key"]][0], "ar": LABELS[i["key"]][1]}
                  for i in indicators if i["status"] == GOOD]
 
@@ -207,8 +233,14 @@ def analyse(updates, frame_cues, prosody_list):
     best = int(np.argmax(pct))
     mean_pct = float(pct.mean())
     b_en, b_ar = band(mean_pct)
+    questions = per_question(segments, frames, updates, prosody_list,
+                             audio_ok=(speech.get("audio_db", 0.0) >= AUDIO_MIN_DB)) if segments and frames else []
+    scored = [q for q in questions if q["pct"] is not None]
+    best_q = max(scored, key=lambda q: q["pct"])["n"] if len(scored) >= 2 else None
+    worst_q = min(scored, key=lambda q: q["pct"])["n"] if len(scored) >= 2 else None
     return {
-        "n_updates": len(updates),
+        "questions": questions, "best_q": best_q, "worst_q": worst_q, "t0": float(updates[0]["t"]),
+        "n_updates": len(updates), "no_speech": no_speech, "mouth_active": mouth, "speech_stats": speech,
         "duration": float(updates[-1]["t"] - updates[0]["t"] + 15.0),
         "interview_pct": mean_pct, "interview_min": float(pct.min()), "interview_max": float(pct.max()),
         "band_en": b_en, "band_ar": b_ar,
@@ -227,15 +259,24 @@ def analyse(updates, frame_cues, prosody_list):
 def whatsapp_text(name, report):
     """The message that goes with the report picture (Arabic first, then English)."""
     r = report
-    lines = [f"مرحباً {name} 👋", "نتيجة تدريبك على المقابلة — Interview Coach", "",
+    lines = [f"مرحباً {name}", "نتيجة تدريبك على المقابلة — Interview Coach", "",
              f"• انطباع المقابلة: أعلى من {r['interview_pct']:.0f}% من مقاطع البيانات ({r['band_ar']})",
              f"• الهدوء: {r['calm_pct']:.0f}%   • الحيوية: {r['energy_pct']:.0f}%", ""]
     if r["strengths"]:
-        lines.append("✅ نقاط قوتك: " + "، ".join(s["ar"] for s in r["strengths"]))
+        lines.append("نقاط قوتك: " + "، ".join(s["ar"] for s in r["strengths"]))
+    if r.get("questions") and len(r["questions"]) > 1:
+        lines.append("حسب السؤال:")
+        for q in r["questions"]:
+            sc = f"{q['pct']:.0f}%" if q["pct"] is not None else "إجابة قصيرة"
+            fo = ("، ركّز على: " + "، ".join(f["ar"] for f in q["focus"])) if q["focus"] else ""
+            lines.append(f"س{q['n']} ({q['q_ar']}): {sc}{fo}")
+        lines.append("")
     if r["recommendations"]:
-        lines.append("🎯 ما تحسّنه:")
+        lines.append("ما تحسّنه:")
         for k, rec in enumerate(r["recommendations"], 1):
             lines.append(f"{k}) {rec['title_ar']}: {rec['how_ar'][0]}")
+    if r.get("no_speech"):
+        lines.insert(4, "تنبيه: لم نسمع إجابة في التسجيل، لذلك النتيجة غير معبّرة. أعد الاختبار وأنت تتحدث.")
     lines += ["", "—", f"Hi {name}! Your interview practice result:",
               f"• Interview impression: higher than {r['interview_pct']:.0f}% of the dataset clips ({r['band_en']})"]
     if r["recommendations"]:
@@ -243,3 +284,71 @@ def whatsapp_text(name, report):
     lines += ["", "التقرير الكامل مع صورتك في الصورة المرفقة.",
               "هذه تقديرات لانطباع المشاهدين عن مقطع قصير، وليست قراراً للتوظيف."]
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- one result per question
+WINDOW_S = 15.0           # the model looks at the last 15 s
+OWN_SHARE = 0.6           # a model update belongs to a question if 60 % of its window lies inside that answer
+SHORT_S = 12.0            # shorter answers get indicators but no model score
+
+
+def _windows_active(jaws, fps=15):
+    wins = [jaws[k:k + fps] for k in range(0, max(1, len(jaws) - fps + 1), fps)]
+    act = [max(w) - min(w) > 0.025 for w in wins if len(w)]
+    return float(np.mean(act)) if act else 0.0
+
+
+def per_question(segments, frames, updates, prosody_list, audio_ok=True):
+    """segments: [{q_en, q_ar, start, end}] in seconds from the start of the recording.
+    frames: (t, eye, smile, light|None, jaw, counted) per frame. Returns one dict per answer."""
+    out = []
+    for k, sg in enumerate(segments):
+        a, z = float(sg["start"]), float(sg["end"])
+        fr = [f for f in frames if a <= f[0] < z]
+        cnt = [f for f in fr if f[5]]
+        eye = float(np.mean([f[1] for f in cnt])) if cnt else 0.0
+        smile = float(np.mean([f[2] > 0.15 for f in cnt])) if cnt else 0.0
+        lights = [f[3] for f in cnt if f[3] is not None]
+        light = float(np.mean(lights)) if lights else 0.0
+        mouth = _windows_active([f[4] for f in fr]) if fr else 0.0
+        own = []
+        for u, p in zip(updates, prosody_list):
+            w0 = max(0.0, u["t"] - WINDOW_S)
+            span = max(u["t"] - w0, 1e-6)
+            inside = max(0.0, min(u["t"], z) - max(w0, a))
+            if inside / span >= OWN_SHARE:
+                own.append((u, p))
+        dur = z - a
+        pct = float(np.mean([u["interview_pct"] for u, _ in own])) if own and dur >= SHORT_S else None
+        no_speech = mouth < SPEECH_MIN or not audio_ok
+        prosody = {}
+        if not no_speech:
+            for key in ["loudness", "pitch_variation", "syllable_rate", "pause_length"]:
+                vals = [p[key] for _, p in own if p and key in p]
+                if vals:
+                    prosody[key] = {"you": float(np.mean([v["you"] for v in vals])),
+                                    "top25": vals[0]["top25"], "bottom25": vals[0]["bottom25"]}
+        if dur < 5 or len(cnt) < 15:          # skipped almost at once: nothing to judge
+            out.append({"n": k + 1, "q_en": sg.get("q_en", ""), "q_ar": sg.get("q_ar", ""), "start": a, "end": z,
+                        "duration": dur, "pct": None, "short": True, "skipped": True, "no_speech": False,
+                        "mouth_active": mouth, "indicators": [], "focus": []})
+            continue
+        inds = visual_indicators(eye, smile, light) + voice_indicators(prosody)
+        by = {i["key"]: i for i in inds}
+        focus = []
+        if no_speech:
+            focus.append({"key": "speak", "en": "No answer heard", "ar": "لم تُسمع إجابة",
+                          "why_en": f"mouth moved in {mouth * 100:.0f}% of this answer",
+                          "why_ar": f"تحرّك الفم في {mouth * 100:.0f}% من هذه الإجابة"})
+        for key in ORDER:
+            i = by.get(key)
+            if i and i["status"] == WORK:
+                focus.append({"key": key, "en": LABELS[key][0], "ar": LABELS[key][1],
+                              "why_en": i["why_en"], "why_ar": i["why_ar"]})
+        out.append({"n": k + 1, "q_en": sg.get("q_en", ""), "q_ar": sg.get("q_ar", ""),
+                    "start": a, "end": z, "duration": dur, "pct": pct, "short": pct is None,
+                    "no_speech": no_speech, "mouth_active": mouth,
+                    "indicators": [{"key": i["key"], "label_en": LABELS[i["key"]][0], "label_ar": LABELS[i["key"]][1],
+                                    "shown": i["shown"], "status": i["status"]} for i in inds],
+                    "focus": focus[:2]})
+    return out
