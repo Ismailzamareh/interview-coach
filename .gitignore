@@ -34,3 +34,7 @@ results/demo_check.csv
 *.out
 *.fdb_latexmk
 *.fls
+
+# Working drafts and internal checks (kept on Drive)
+paper/paper Humaniz.docx
+paper/reference_check/

@@ -102,7 +102,7 @@ for (const b of D.blocks) {
   else if (b.t === "table") {
     target.push(TCAP(b.cap));
     const ncol = b.rows[0].length;
-    const widths = ncol === 5 ? [2040, 750, 750, 750, 750] : (b.cap.startsWith("TABLE I.") ? [2940, 850, 1250] : [2440, 1450, 1150]);
+    const widths = ncol === 5 ? [2040, 750, 750, 750, 750] : ncol === 4 ? [2040, 800, 1200, 1000] : (b.cap.startsWith("TABLE I.") ? [2940, 850, 1250] : [2440, 1450, 1150]);
     target.push(table(b.rows, widths, b.bold, b.rule.filter((r) => r > 0)));
   }
 }

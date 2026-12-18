@@ -33,8 +33,9 @@ def inline(t):
     t=re.sub(r"\\textbf\{([^}]*)\}",r"**\1**",t)
     t=re.sub(r"\\emph\{([^}]*)\}",r"*\1*",t)
     t=re.sub(r"\\texttt\{([^}]*)\}",r"\1",t)
+    t=re.sub(r"\\url\{([^}]*)\}",r"\1",t)
     t=t.replace("\\ref{fig:pipeline}","1").replace("\\ref{fig:results}","2").replace("\\ref{sec:temporal}","IV-C")
-    t=t.replace("Table~\\ref{tab:main}","Table I").replace("Table~\\ref{tab:modal}","Table II").replace("Table~\\ref{tab:ablation}","Table III").replace("Table~\\ref{tab:temporal}","Table IV")
+    t=t.replace("Table~\\ref{tab:main}","Table I").replace("Table~\\ref{tab:modal}","Table II").replace("Table~\\ref{tab:ablation}","Table III").replace("Table~\\ref{tab:expN}","Table IV").replace("Table~\\ref{tab:temporal}","Table V")
     t=t.replace("Fig.~","Fig. ").replace("Section~","Section ")
     t=t.replace("``","“").replace("''","”").replace("---","—").replace("--","–").replace("\\,"," ").replace("\\%","%").replace("~"," ").replace("\\ "," ")
     t=t.replace('\\"u',"ü").replace("\\c{c}","ç").replace("\\'e","é").replace("\\'o","ó").replace("Dr.\\","Dr.").replace("{\\i}","ı")
@@ -76,7 +77,7 @@ while i<len(lines):
         flush(); j=i
         while not lines[j].strip().startswith("\\end{table"): j+=1
         chunk="\n".join(lines[i:j]); cap=re.search(r"\\caption\{(.*?)\}\n",chunk).group(1)
-        lab=re.search(r"\\label\{(.*?)\}",chunk).group(1); roman={"tab:main":"I","tab:modal":"II","tab:ablation":"III","tab:temporal":"IV"}[lab]
+        lab=re.search(r"\\label\{(.*?)\}",chunk).group(1); roman={"tab:main":"I","tab:modal":"II","tab:ablation":"III","tab:expN":"IV","tab:temporal":"V"}[lab]
         rows=[];bold=[];rule=[]
         for r in chunk.split("\n"):
             r=r.strip()
