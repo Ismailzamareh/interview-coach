@@ -286,6 +286,11 @@ def build(report, name, worst_img=None, best_img=None, lang="ar"):
             d.rounded_rectangle([x0, yy + 38, x0 + bar_w * v / 100, yy + 54], radius=8, fill=c)
         yy += 72
     y += 330
+    if R.get("multi_faces", 0) > 0.15:
+        d.rounded_rectangle([PAD, y, W - PAD, y + 76], radius=14, fill=(253, 244, 225))
+        P.text(20, y + 20, T(f"Another face was in the picture ({R['multi_faces'] * 100:.0f}% of the time): results may be mixed.",
+                             f"ظهر وجه آخر في الصورة ({R['multi_faces'] * 100:.0f}% من الوقت): قد تختلط النتائج."), 24, AMBER, bold=True)
+        y += 96
     if R.get("no_speech"):
         d.rounded_rectangle([PAD, y, W - PAD, y + 76], radius=14, fill=(253, 236, 236))
         P.text(20, y + 20, T("No answer was heard: this score is not meaningful.",

@@ -84,6 +84,20 @@ ADVICE["speak"] = {
            "تأكد من اختيار الميكروفون الصحيح وأنه غير مكتوم."],
 }
 LABELS["speak"] = ("Speak your answer", "تحدّث بإجابتك")
+MULTI_MAX = 0.15         # another face in more than 15 % of the frames -> results may describe the wrong person
+PITCH_HIGH = 15.0        # median head tilt to the camera above this -> the camera is not at eye level
+ADVICE["alone"] = {
+    "en": ["Do the test alone in the frame: the system follows one face, and other faces change the scene and the score."],
+    "ar": ["أجرِ الاختبار وحدك أمام الكاميرا: النظام يتابع وجهاً واحداً، ووجود وجوه أخرى يغيّر المشهد والنتيجة."],
+}
+ADVICE["camera"] = {
+    "en": ["Raise the camera to eye level (put the laptop on books, or the phone on a stand).",
+           "Sit about an arm's length away so your head and shoulders fill the picture."],
+    "ar": ["ارفع الكاميرا إلى مستوى عينيك (ضع اللابتوب على كتب، أو الهاتف على حامل).",
+           "اجلس على بعد طول ذراع تقريباً حتى يظهر رأسك وكتفاك في الصورة."],
+}
+LABELS["alone"] = ("Be alone in the frame", "كن وحدك أمام الكاميرا")
+LABELS["camera"] = ("Camera at eye level", "الكاميرا بمستوى العينين")
 
 # order of importance in the report (light and eye contact first: the strongest cues in the dataset)
 ORDER = ["light", "eye", "loudness", "pitch_variation", "syllable_rate", "pause_length", "smile"]
@@ -210,6 +224,20 @@ def analyse(updates, frame_cues, prosody_list, speech=None, segments=None, frame
     by_key = {i["key"]: i for i in indicators}
 
     recs = []
+    multi = speech.get("multi_faces", 0.0)
+    if multi > MULTI_MAX:
+        recs.append({"key": "alone", "title_en": LABELS["alone"][0], "title_ar": LABELS["alone"][1], "status": WORK,
+                     "why_en": f"Another face was in the picture in {multi * 100:.0f}% of the session, so the results may be mixed.",
+                     "why_ar": f"ظهر وجه آخر في الصورة في {multi * 100:.0f}% من الجلسة، لذلك قد تختلط النتائج.",
+                     "how_en": ADVICE["alone"]["en"], "how_ar": ADVICE["alone"]["ar"]})
+    pitch = speech.get("pitch_median", 0.0)
+    if pitch > PITCH_HIGH and eye < EYE_GOOD:
+        recs.append({"key": "camera", "title_en": LABELS["camera"][0], "title_ar": LABELS["camera"][1], "status": WORK,
+                     "why_en": f"Your head was tilted about {pitch:.0f}° away from the camera on average, so the camera "
+                               "is probably below or above your eyes and eye contact cannot be counted.",
+                     "why_ar": f"كان رأسك مائلاً عن الكاميرا بحوالي {pitch:.0f}° في المتوسط، فالكاميرا غالباً أسفل "
+                               "عينيك أو أعلى منهما، ولا يُحتسب التواصل البصري.",
+                     "how_en": ADVICE["camera"]["en"], "how_ar": ADVICE["camera"]["ar"]})
     if no_speech:
         recs.append({"key": "speak", "title_en": LABELS["speak"][0], "title_ar": LABELS["speak"][1], "status": WORK,
                      "why_en": f"Your mouth moved in only {mouth * 100:.0f}% of the recording, so no answer was heard. "
@@ -225,7 +253,8 @@ def analyse(updates, frame_cues, prosody_list, speech=None, segments=None, frame
         recs.append({"key": key, "title_en": LABELS[key][0], "title_ar": LABELS[key][1],
                      "status": ind["status"], "why_en": ind["why_en"], "why_ar": ind["why_ar"],
                      "how_en": adv["en"], "how_ar": adv["ar"]})
-    recs.sort(key=lambda r: (r["key"] != "speak", 0 if r["status"] == WORK else 1))   # weakest first
+    first = {"alone": 0, "speak": 1, "camera": 2}
+    recs.sort(key=lambda r: (first.get(r["key"], 3), 0 if r["status"] == WORK else 1))   # set-up problems first, then weakest
     strengths = [{"key": i["key"], "en": LABELS[i["key"]][0], "ar": LABELS[i["key"]][1]}
                  for i in indicators if i["status"] == GOOD]
 
@@ -240,7 +269,7 @@ def analyse(updates, frame_cues, prosody_list, speech=None, segments=None, frame
     worst_q = min(scored, key=lambda q: q["pct"])["n"] if len(scored) >= 2 else None
     return {
         "questions": questions, "best_q": best_q, "worst_q": worst_q, "t0": float(updates[0]["t"]),
-        "n_updates": len(updates), "no_speech": no_speech, "mouth_active": mouth, "speech_stats": speech,
+        "n_updates": len(updates), "no_speech": no_speech, "multi_faces": multi, "mouth_active": mouth, "speech_stats": speech,
         "duration": float(updates[-1]["t"] - updates[0]["t"] + 15.0),
         "interview_pct": mean_pct, "interview_min": float(pct.min()), "interview_max": float(pct.max()),
         "band_en": b_en, "band_ar": b_ar,
@@ -354,6 +383,11 @@ def per_question(segments, frames, updates, prosody_list, audio_ok=True):
         inds = visual_indicators(eye, smile, light) + voice_indicators(prosody)
         by = {i["key"]: i for i in inds}
         focus = []
+        seen = [f[6] for f in fr if len(f) > 6 and f[6] >= 1]
+        mq = float(np.mean([n >= 2 for n in seen])) if seen else 0.0
+        if mq > MULTI_MAX:
+            focus.append({"key": "alone", "en": "Another person in the picture", "ar": "شخص آخر في الصورة",
+                          "why_en": f"in {mq * 100:.0f}% of this answer", "why_ar": f"في {mq * 100:.0f}% من هذه الإجابة"})
         if no_speech:
             focus.append({"key": "speak", "en": "No answer heard", "ar": "لم تُسمع إجابة",
                           "why_en": f"mouth moved in {mouth * 100:.0f}% of this answer",

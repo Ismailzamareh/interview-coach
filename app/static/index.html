@@ -218,6 +218,7 @@ const TX={
  stReady:["Ready","جاهز"], stLoad:["Loading models…","جارٍ تحميل النماذج…"], stBusy:["Busy","مشغول"], stOff:["Offline","غير متصل"],
  camErr:["Camera or microphone not allowed.","لم يُسمح بالكاميرا أو الميكروفون."], upErr:["Upload failed","فشل الرفع"],
  keepGoing:["Keep going… {n} s","استمر… {n} ث"], qTimer:["Question {i}/{n} · {t}","السؤال {i} من {n} · {t}"],
+ multi:["Another person was in the picture: the results may be mixed. Do the test alone.","ظهر شخص آخر في الصورة: قد تختلط النتائج. أجرِ الاختبار وحدك."],
  noSpeech:["No answer was heard: speak your answer aloud and try again.","لم تُسمع إجابة: تحدّث بصوت مسموع وأعد الاختبار."],
  impr:["Interview impression","انطباع المقابلة"], toImprove:["To improve","للتحسين"], byQ:["By question","حسب السؤال"],
  skipped:["Skipped","تم تخطّيه"], noWeak:["No weak indicator","لا يوجد مؤشر ضعيف"], saved:["Saved in: ","حُفظ في: "],
@@ -340,7 +341,8 @@ function openReport(out){
   $("repImg").src=`/api/report/${out.id}.png`;
   $("dlPng").href=`/api/report/${out.id}.png?download=1`; $("dlPdf").href=`/api/report/${out.id}.pdf?download=1`;
   const [bt,bc]=bandOf(R.interview_pct);
-  let h = R.no_speech ? `<div style="background:#fdecec;color:#d23c3c;border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px">${t("noSpeech")}</div>` : "";
+  let h = (R.multi_faces||0)>0.15 ? `<div style="background:#fdf4e1;color:#b36b00;border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px;margin-bottom:6px">${t("multi")}</div>` : "";
+  h += R.no_speech ? `<div style="background:#fdecec;color:#d23c3c;border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px">${t("noSpeech")}</div>` : "";
   h += `<div style="display:flex;align-items:center;gap:14px"><div style="font-size:50px;font-weight:800;color:${bc}">${Math.round(R.interview_pct)}%</div>
    <div><span class="band" style="background:${bc}">${bt}</span><div class="hint" style="text-align:inherit">${t("impr")}</div></div></div>`;
   if((R.questions||[]).length>1){
