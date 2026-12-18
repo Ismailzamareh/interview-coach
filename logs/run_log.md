@@ -56,3 +56,11 @@
 - Source: paper_Humaniz.docx (Ismail's own rewording of v6). Text taken as written, into paper_body.tex (apply_humanized.py), so the IEEE layout is rebuilt from the template.
 - Only corrections made to his text (meaning/accuracy): "stratified by video" -> grouped by video; "previous work in this challenge"/"proposed above" -> built earlier in this project; FFT branch belongs to the Fourier-series bias only; broken sentence "15-second The order"; "stacking neural net" -> stacking network, restored "on this small sample"; "best score of the visual models" -> best published visual-only result; "outperform(ed)" Gan -> "above" (not significant); "substantially" -> significantly; "for convenience" -> for completeness; "percentiles only" -> percentiles; restored "As a check of our evaluation code"; Fig. 1 caption "person-grouped out-of-fold predictions"; garbled last sentence of label-probe paragraph and of the ablation paragraph restored to their meaning; typo "initialisied".
 - All numbers checked identical to v6. Paper is now 7 pages (text ~260 words longer). v6 kept in archive/paper_v6_2026-12-18/.
+
+## 2026-12-18 — web demo with coach report and WhatsApp
+- New app/web_demo.py (Flask page, same camera/model pipeline as live_demo), app/coach.py (indicators, analysis,
+  bilingual recommendations; thresholds unchanged from live_demo), app/report_card.py (report picture with the
+  participant's photo at the weakest and the strongest moment), app/static/index.html.
+- WhatsApp: wa.me link with the message ready; the report picture is copied to the macOS clipboard (Cmd+V in the chat).
+  Nothing is saved or sent without the consent box. Sessions in app/sessions/ (git-ignored).
+- Tested in a container with --fake models and a test video; real camera test on the Mac by Ismail.

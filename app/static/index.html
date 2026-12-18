@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Coach · مدرّب المقابلات</title>
+<style>
+:root{
+  --navy:#173650; --navy2:#1f4669; --blue:#2e64b4; --gold:#c9a227; --gold2:#e7c25b;
+  --bg:#eef3fa; --card:#ffffff; --ink:#1e2228; --grey:#5a616d; --line:#dde4ee;
+  --good:#2ea05a; --ok:#e6961e; --work:#d23c3c; --r:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.ar{font-family:"SF Arabic","Geeza Pro","Arial",sans-serif;direction:rtl}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:14px 28px;display:flex;align-items:center;gap:16px}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:grid;place-items:center;font-weight:800;color:var(--navy);font-size:18px}
+header h1{font-size:22px;margin:0;font-weight:700;letter-spacing:.2px}
+header .sub{font-size:13px;opacity:.75}
+header .spacer{flex:1}
+.status{padding:7px 14px;border-radius:999px;font-size:13px;background:rgba(255,255,255,.12);display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#aaa}
+.dot.ready{background:#4cd07d;box-shadow:0 0 0 4px rgba(76,208,125,.25)}
+.dot.busy{background:var(--gold2);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:22px;padding:22px 28px;max-width:1500px;margin:auto}
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 6px 24px rgba(23,54,80,.08);padding:18px 20px}
+.card h3{margin:0 0 12px;font-size:15px;display:flex;justify-content:space-between;color:var(--navy)}
+.card h3 .ar{font-weight:600}
+.video{position:relative;border-radius:var(--r);overflow:hidden;background:#0b1622;aspect-ratio:16/9;box-shadow:0 10px 30px rgba(23,54,80,.18)}
+.video img{width:100%;height:100%;object-fit:cover;display:block}
+.chip{position:absolute;top:14px;padding:7px 13px;border-radius:999px;background:rgba(11,22,34,.72);color:#fff;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;backdrop-filter:blur(6px)}
+.chip.rec{left:14px}.chip.face{right:14px}
+.recdot{width:10px;height:10px;border-radius:50%;background:#f05a5a;animation:pulse 1s infinite}
+.question{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(255,255,255,.93);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;gap:16px;align-items:center;font-size:17px;font-weight:600;color:var(--navy)}
+.question small{display:block;font-size:12px;color:var(--grey);font-weight:500}
+.cues{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.cue{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 4px 16px rgba(23,54,80,.07);border-top:4px solid var(--line)}
+.cue .top{display:flex;align-items:center;gap:10px}
+.cue .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e8eef8}
+.cue .lbl{font-size:13px;font-weight:700}
+.cue .lbl .ar{display:block;font-size:12px;color:var(--grey);font-weight:500;text-align:left;direction:rtl}
+.cue .val{font-size:24px;font-weight:800;margin:10px 0 6px}
+.bar{height:9px;border-radius:9px;background:#e6ebf2;position:relative;overflow:visible}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--blue);transition:width .4s}
+.bar b{position:absolute;top:-4px;width:2px;height:17px;background:var(--navy);opacity:.5}
+.side{display:flex;flex-direction:column;gap:18px}
+label{font-size:13px;font-weight:600;color:var(--grey);display:block;margin:10px 0 6px}
+input[type=text],input[type=tel],select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;background:#fbfcfe}
+input:focus,select:focus{outline:none;border-color:var(--blue)}
+.row{display:flex;gap:10px}.row select{width:120px;flex:none}
+.consent{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:13px;color:var(--grey);line-height:1.45}
+.consent input{margin-top:3px;width:18px;height:18px;accent-color:var(--navy)}
+.btn{border:0;border-radius:14px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:transform .1s,box-shadow .2s}
+.btn:active{transform:scale(.98)}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy);box-shadow:0 6px 16px rgba(201,162,39,.35)}
+.btn.red{background:var(--work);color:#fff}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.green{background:#25d366;color:#073b1c}
+.btn.ghost{background:#eef2f8;color:var(--navy)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.full{width:100%;margin-top:14px}
+.hint{font-size:12px;color:var(--grey);margin-top:8px;text-align:center}
+.gauge{display:flex;gap:18px;align-items:center}
+.ring{width:132px;height:132px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .num b{font-size:32px;color:var(--navy)}.ring .num span{font-size:11px;color:var(--grey);display:block;margin-top:-28px;padding-top:48px}
+.band{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;background:var(--grey);margin-bottom:10px}
+.mini{margin:8px 0}
+.mini .h{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px}
+.net .n{display:grid;grid-template-columns:86px 1fr 46px;gap:10px;align-items:center;font-size:13px;margin:7px 0}
+.net .n .bar i{background:var(--gold)}
+.tips div{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:12px;background:#fff7e3;margin:7px 0;font-size:14px}
+.spark{width:100%;height:70px}
+.modal{position:fixed;inset:0;background:rgba(11,22,34,.6);display:none;align-items:center;justify-content:center;padding:28px;z-index:10;backdrop-filter:blur(4px)}
+.modal.show{display:flex}
+.sheet{background:#fff;border-radius:24px;max-width:1200px;width:100%;max-height:92vh;display:grid;grid-template-columns:minmax(0,1fr) 380px;overflow:hidden}
+.sheet .img{overflow:auto;background:#e9eef5;padding:18px}
+.sheet .img img{width:100%;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.sheet .act{padding:24px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.step{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--grey)}
+.step b{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;flex:none;font-size:13px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:14px;font-size:14px;display:none;z-index:20}
+.foot{grid-column:1/-1;text-align:center;font-size:12px;color:var(--grey);padding-bottom:8px}
+@media (max-width:1100px){main{grid-template-columns:1fr}.cues{grid-template-columns:repeat(2,1fr)}.sheet{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">IC</div>
+  <div>
+    <h1>Interview Coach <span class="ar" style="font-weight:600;opacity:.9">· مدرّب المقابلات</span></h1>
+    <div class="sub">Practise the first impression you make in a video interview</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">Loading models…</span></div>
+</header>
+
+<main>
+  <section>
+    <div class="video">
+      <img src="/video" alt="camera">
+      <div class="chip rec" id="recchip" style="display:none"><span class="recdot"></span><span id="timer">00:00</span></div>
+      <div class="chip face" id="facechip">Face · الوجه</div>
+      <div class="question" id="question" style="display:none">
+        <div><small>Practice question</small><span id="q_en"></span></div>
+        <div class="ar" style="text-align:right"><small>سؤال للتدريب</small><span id="q_ar"></span></div>
+      </div>
+    </div>
+    <div class="cues" id="cues"></div>
+  </section>
+
+  <aside class="side">
+    <div class="card" id="setup">
+      <h3><span>Participant</span><span class="ar">المشارك</span></h3>
+      <label>Name · الاسم</label>
+      <input type="text" id="name" placeholder="e.g. Ahmad Saleh">
+      <label>WhatsApp number · رقم واتساب</label>
+      <div class="row">
+        <select id="cc">
+          <option value="970">+970 PS</option><option value="972">+972</option><option value="962">+962 JO</option>
+          <option value="20">+20 EG</option><option value="966">+966 SA</option><option value="971">+971 AE</option>
+          <option value="974">+974 QA</option><option value="965">+965 KW</option><option value="90">+90 TR</option>
+          <option value="1">+1</option><option value="44">+44 UK</option>
+        </select>
+        <input type="tel" id="phone" placeholder="059 123 4567">
+      </div>
+      <div class="consent"><input type="checkbox" id="consent">
+        <span>I agree that my photo and report are saved on this computer and sent to my WhatsApp.<br>
+        <span class="ar">أوافق على حفظ صورتي وتقريري على هذا الجهاز وإرسالهما إلى رقم واتساب الخاص بي.</span></span></div>
+      <button class="btn gold full" id="startBtn">▶ Start session · ابدأ الجلسة</button>
+      <button class="btn red full" id="stopBtn" style="display:none">■ Finish and get my report · أنهِ واحصل على التقرير</button>
+      <div class="hint">Speak for 30–60 seconds, as in a real interview. · تحدّث 30–60 ثانية كما في مقابلة حقيقية.</div>
+    </div>
+
+    <div class="card">
+      <h3><span>Live impression</span><span class="ar">الانطباع المباشر</span></h3>
+      <div class="gauge">
+        <div class="ring">
+          <svg width="132" height="132"><circle cx="66" cy="66" r="54" stroke="#e6ebf2" stroke-width="16" fill="none"/>
+            <circle id="arc" cx="66" cy="66" r="54" stroke="#2e64b4" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="0 400"/></svg>
+          <div class="num"><b id="pct">–</b></div>
+        </div>
+        <div style="flex:1">
+          <div class="band" id="band">waiting…</div>
+          <div class="mini"><div class="h"><span>Calm</span><span class="ar">الهدوء</span></div><div class="bar"><i id="calm" style="width:0"></i></div></div>
+          <div class="mini"><div class="h"><span>Energy</span><span class="ar">الحيوية</span></div><div class="bar"><i id="energy" style="width:0;background:var(--gold)"></i></div></div>
+        </div>
+      </div>
+      <svg class="spark" id="spark" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
+      <div class="hint" style="margin-top:0">Percentile among the dataset clips · النسبة بين مقاطع البيانات</div>
+    </div>
+
+    <div class="card net">
+      <h3><span>How the model decides</span><span class="ar">كيف يقرر النموذج</span></h3>
+      <div id="net"></div>
+    </div>
+
+    <div class="card tips">
+      <h3><span>Live tips</span><span class="ar">نصائح مباشرة</span></h3>
+      <div id="tips"><div style="background:#f3f6fa;color:var(--grey)">Tips appear after the first analysis. · تظهر النصائح بعد أول تحليل.</div></div>
+    </div>
+  </aside>
+  <div class="foot">Perceived first impression only (ChaLearn First Impressions V2). Not a lie or stress detector, and not for hiring decisions. ·
+    <span class="ar">انطباع أول متوقَّع فقط، وليس لقرارات التوظيف.</span></div>
+</main>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="img"><img id="reportImg" alt="report"></div>
+    <div class="act">
+      <h2 style="margin:0;color:var(--navy)">Your report is ready <span class="ar" style="display:block;font-size:18px">تقريرك جاهز</span></h2>
+      <div id="summary"></div>
+      <div id="sendBox">
+        <div class="step"><b>1</b><span>Copy the report picture · انسخ صورة التقرير</span></div>
+        <button class="btn navy full" id="copyBtn">⧉ Copy report image · نسخ الصورة</button>
+        <div class="step" style="margin-top:12px"><b>2</b><span>Open the WhatsApp chat (message is ready) · افتح المحادثة (الرسالة جاهزة)</span></div>
+        <button class="btn green full" id="waBtn">WhatsApp · واتساب</button>
+        <a id="waWeb" href="#" target="_blank" style="font-size:12px;text-align:center;display:block;margin-top:6px;color:var(--blue)">or WhatsApp Web · أو واتساب ويب</a>
+        <div class="step" style="margin-top:12px"><b>3</b><span>In the chat press <b style="display:inline;background:none;color:var(--navy);width:auto;height:auto">⌘V</b> to paste the picture, then send. · في المحادثة اضغط ⌘V للصق الصورة ثم أرسل.</span></div>
+      </div>
+      <div id="noSend" class="hint" style="display:none"></div>
+      <div class="row" style="margin-top:8px">
+        <a class="btn ghost" id="dlBtn" style="flex:1;text-decoration:none">⬇ Download · تنزيل</a>
+        <button class="btn gold" id="newBtn" style="flex:1">New session · جلسة جديدة</button>
+      </div>
+      <div class="hint" id="saved" style="word-break:break-all"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const QUESTIONS = [
+  ["Tell me about yourself.", "عرّف عن نفسك."],
+  ["Why do you want this job?", "لماذا تريد هذه الوظيفة؟"],
+  ["What is your greatest strength?", "ما أبرز نقاط قوتك؟"],
+  ["Describe a problem you solved at work or university.", "صف مشكلة حللتها في العمل أو الجامعة."],
+  ["Where do you see yourself in five years?", "أين ترى نفسك بعد خمس سنوات؟"],
+];
+const ICONS = {
+  eye:'<svg width="22" height="22" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="#173650" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#2e64b4"/></svg>',
+  smile:'<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e7c25b"/><circle cx="8.5" cy="10" r="1.3" fill="#173650"/><circle cx="15.5" cy="10" r="1.3" fill="#173650"/><path d="M7.5 14.5q4.5 4 9 0" stroke="#173650" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  voice:'<svg width="22" height="22" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="#2e64b4"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3" stroke="#173650" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  light:'<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="#e7c25b"/><g stroke="#c9a227" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></g></svg>',
+};
+const CUES = [
+  {k:"eye", en:"Eye contact", ar:"التواصل البصري", val:c=>c.eye, show:c=>Math.round(c.eye*100)+"%", frac:c=>c.eye, thr:0.60, good:0.75},
+  {k:"smile", en:"Smile", ar:"الابتسامة", val:c=>c.smile, show:c=>Math.round(c.smile*100)+"%", frac:c=>Math.min(c.smile/0.4,1), thr:0.08/0.4, good:0.18/0.4, raw:true},
+  {k:"voice", en:"Voice level", ar:"مستوى الصوت", val:c=>c.level, show:c=>Math.round(c.level)+" dB", frac:c=>Math.max(0,Math.min((c.level+60)/50,1)), thr:null},
+  {k:"light", en:"Light on face", ar:"الإضاءة على الوجه", val:c=>c.light, show:c=>Math.round(c.light), frac:c=>Math.min(c.light/220,1), thr:85/220, good:110/220},
+];
+$("cues").innerHTML = CUES.map(c=>`<div class="cue" id="cue_${c.k}"><div class="top"><div class="ic">${ICONS[c.k]}</div>
+ <div class="lbl">${c.en}<span class="ar">${c.ar}</span></div></div><div class="val" id="v_${c.k}">–</div>
+ <div class="bar"><i id="b_${c.k}" style="width:0"></i>${c.thr!==null?`<b style="left:${c.thr*100}%"></b>`:""}</div></div>`).join("");
+
+let session = false, qi = 0, lastQ = 0, currentReport = null;
+const COL = {good:"#2ea05a", ok:"#e6961e", work:"#d23c3c"};
+function bandOf(p){ if(p>=75) return ["Strong first impression · انطباع أول قوي","#2ea05a"];
+  if(p>=50) return ["Above average · أعلى من المتوسط","#2e64b4"]; if(p>=25) return ["Below average · أقل من المتوسط","#e6961e"];
+  return ["Needs practice · يحتاج إلى تدريب","#d23c3c"]; }
+function toast(t){ const e=$("toast"); e.textContent=t; e.style.display="block"; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display="none",3500); }
+function fmt(s){ s=Math.floor(s); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+
+function spark(vals){
+  const s=$("spark"); if(!vals.length){ s.innerHTML=""; return; }
+  const n=vals.length, pts=vals.map((v,i)=>[(n===1?150:i*300/(n-1)), 66-v*0.62]);
+  s.innerHTML=`<line x1="0" x2="300" y1="35" y2="35" stroke="#dde4ee" stroke-dasharray="4 4"/>`+
+    `<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#2e64b4" stroke-width="3" stroke-linejoin="round"/>`+
+    pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#173650"/>`).join("");
+}
+
+async function poll(){
+  try{
+    const st = await (await fetch("/api/state")).json();
+    $("dot").className = "dot " + (st.ready ? (st.busy ? "busy":"ready") : "");
+    $("status").textContent = st.ready ? (st.busy ? "Analysing · يحلّل…" : `Ready · جاهز (${st.latency.toFixed(1)} s)`) : "Loading models (~30 s) · تحميل النماذج…";
+    $("facechip").textContent = st.face ? "✓ Face found · تم رصد الوجه" : "No face · لا يوجد وجه";
+    $("facechip").style.background = st.face ? "rgba(46,160,90,.85)" : "rgba(210,60,60,.85)";
+    const c = st.cues || {};
+    if (c.eye !== undefined) CUES.forEach(q=>{
+      const f=q.frac(c); $("v_"+q.k).textContent=q.show(c); $("b_"+q.k).style.width=(f*100)+"%";
+      let col = "#2e64b4";
+      if(q.thr!==null){ col = f>=q.good? COL.good : (f>=q.thr? COL.ok : COL.work); }
+      $("b_"+q.k).style.background=col; $("cue_"+q.k).style.borderTopColor=col;
+    });
+    const r = st.result;
+    if (r){
+      const p=r.interview.percentile; $("pct").textContent=Math.round(p)+"%";
+      const [bt,bc]=bandOf(p); $("band").textContent=bt; $("band").style.background=bc;
+      $("arc").setAttribute("stroke-dasharray", `${p/100*339.3} 400`); $("arc").setAttribute("stroke", bc);
+      $("calm").style.width=r.neuroticism.percentile+"%"; $("energy").style.width=r.extraversion.percentile+"%";
+      const names={face:["Face","الوجه"],scene:["Scene","المشهد"],voice:["Voice","الصوت"],prosody:["Prosody","النبرة"],all:["All","الكل"]};
+      $("net").innerHTML = Object.keys(names).map(n=>{ const w=r.interview.weights[n], z=r.interview.z_parts[n];
+        const col = z>0.3? COL.good : (z<-0.3? COL.work : COL.ok);
+        return `<div class="n"><span>${names[n][0]} <span class="ar" style="color:var(--grey)">${names[n][1]}</span></span>
+        <div class="bar"><i style="width:${Math.min(w,1)*100}%;background:${col}"></i></div><span style="text-align:right;color:var(--grey)">w ${w.toFixed(2)}</span></div>`}).join("")
+        + `<div class="hint">Bar length = weight in the stacker; colour = above (green) or below (red) the dataset average.<br><span class="ar">طول الشريط = الوزن في الطبقة النهائية؛ اللون = أعلى (أخضر) أو أقل (أحمر) من متوسط البيانات.</span></div>`;
+    }
+    $("tips").innerHTML = (st.tips||[]).length ? st.tips.map(t=>`<div><span>${t[0]}</span><span class="ar">${t[1]}</span></div>`).join("")
+      : `<div style="background:#eaf7ef;color:#1d6b3c">${r? "Looking good — keep going. · أداء جيد، استمر." : "Tips appear after the first analysis. · تظهر النصائح بعد أول تحليل."}</div>`;
+    const s = st.session;
+    if (s.active){ $("timer").textContent = fmt(s.elapsed) + ` · ${s.updates} analyses`; spark(s.timeline);
+      if (s.elapsed - lastQ > 30){ lastQ = s.elapsed; qi=(qi+1)%QUESTIONS.length; showQ(); } }
+    $("startBtn").disabled = !st.ready;
+  }catch(e){ $("status").textContent="Server stopped · الخادم متوقف"; }
+  setTimeout(poll, 400);
+}
+function showQ(){ $("q_en").textContent=QUESTIONS[qi][0]; $("q_ar").textContent=QUESTIONS[qi][1]; }
+
+$("startBtn").onclick = async ()=>{
+  const name=$("name").value.trim(), phone=$("phone").value.trim(), consent=$("consent").checked;
+  if (phone && !consent){ toast("Tick the consent box to send the report · ضع علامة الموافقة لإرسال التقرير"); return; }
+  await fetch("/api/start",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name, phone, cc:$("cc").value, consent})});
+  session=true; qi=0; lastQ=0; showQ(); spark([]);
+  $("question").style.display="flex"; $("recchip").style.display="flex";
+  $("startBtn").style.display="none"; $("stopBtn").style.display="flex";
+  ["name","phone","cc","consent"].forEach(i=>$(i).disabled=true);
+};
+$("stopBtn").onclick = async ()=>{
+  $("stopBtn").disabled=true; $("stopBtn").textContent="Preparing report… · جارٍ إعداد التقرير";
+  const out = await (await fetch("/api/stop",{method:"POST"})).json();
+  $("stopBtn").disabled=false; $("stopBtn").textContent="■ Finish and get my report · أنهِ واحصل على التقرير";
+  if (!out.ok){ toast(out.error); return; }
+  session=false; $("question").style.display="none"; $("recchip").style.display="none";
+  $("stopBtn").style.display="none"; $("startBtn").style.display="flex";
+  ["name","phone","cc","consent"].forEach(i=>$(i).disabled=false);
+  currentReport = out; openReport(out);
+};
+function openReport(out){
+  const R=out.report;
+  $("reportImg").src = `/api/report/${out.id}.png?x=${Date.now()}`;
+  $("dlBtn").href = `/api/report/${out.id}.png?download=1`;
+  const [bt,bc]=bandOf(R.interview_pct);
+  $("summary").innerHTML = `<div style="display:flex;align-items:center;gap:14px"><div style="font-size:46px;font-weight:800;color:${bc}">${Math.round(R.interview_pct)}%</div>
+    <div><div class="band" style="background:${bc};margin:0">${bt}</div><div class="hint" style="text-align:left">Interview impression · انطباع المقابلة</div></div></div>`
+    + (R.recommendations.length? `<div style="font-weight:700;margin-top:10px;color:var(--navy)">To improve · للتحسين</div>`+
+      R.recommendations.map((r,i)=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)">
+      <span><b style="color:${COL[r.status]}">${i+1}.</b> ${r.title_en}</span><span class="ar">${r.title_ar}</span></div>`).join("") : "");
+  const canSend = out.consent && out.links.wa_me;
+  $("sendBox").style.display = canSend? "block":"none";
+  $("noSend").style.display = canSend? "none":"block";
+  $("noSend").textContent = "To send on WhatsApp, enter a phone number and tick the consent box before the session. · للإرسال عبر واتساب أدخل الرقم وضع علامة الموافقة قبل الجلسة.";
+  if (canSend) $("waWeb").href = out.links.web;
+  $("saved").textContent = out.saved ? "Saved in · حُفظ في: " + out.saved : "Not saved (no consent) · لم يُحفظ (بدون موافقة)";
+  $("modal").classList.add("show");
+}
+$("copyBtn").onclick = async ()=>{
+  const r = await (await fetch(`/api/clipboard/${currentReport.id}`,{method:"POST"})).json();
+  toast(r.ok ? "Copied ✓ Paste it in the chat with ⌘V · تم النسخ، الصقها بـ ⌘V" : "Copy failed: " + r.error);
+};
+$("waBtn").onclick = ()=>{ window.open(currentReport.links.wa_me, "_blank"); };
+$("newBtn").onclick = ()=>{ $("modal").classList.remove("show"); $("name").value=""; $("phone").value=""; $("consent").checked=false; spark([]); };
+poll();
+</script>
+</body>
+</html>

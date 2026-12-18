@@ -66,7 +66,7 @@ frozen MobileNetV2 0.8914, CLIP ViT-B/32 + behaviour 0.9113.
 ```
 notebooks/        01–09, course lab format (explanations in Arabic, English terms)
 src/icoach/       feature extraction, fusion, temporal model, ablation
-app/              live camera demo, scorer, demo model training, demo check
+app/              web demo (page, coach report, WhatsApp), OpenCV demo, scorer, demo model training
 data/split.csv    person-level split (clip name, YouTube id, part); no labels
 results/          all result tables (CSV)
 figures/          all figures
@@ -103,9 +103,13 @@ pip install -r requirements-mac.txt
 2. **Features.** `caffeinate -i python -m src.icoach.run_step6 --workers 6`
    (about 4 hours on an M1-series MacBook Pro; resumable every 500 clips). See `RUN_STEP6.md`.
 3. **Models.** Run notebooks 07 and 08, then `python src/icoach/ablation_modalities.py`.
-4. **Demo.** `python -m app.train_demo_models`, then `python -m app.live_demo`
-   (or double-click `Interview Coach.command`). `python -m app.check_demo` compares the demo's
-   features with the research pipeline on test clips.
+4. **Demo.** `python -m app.train_demo_models`, then `python -m app.web_demo` (or double-click
+   `Interview Coach.command`); the page opens at http://127.0.0.1:8765. A practice session ends with a
+   report: indicators, an analysis, recommendations in Arabic and English, and the participant's photo at the
+   weakest and the strongest moment. With the participant's consent the report is saved in `app/sessions/`
+   (not in git) and can be sent on WhatsApp: the message opens in a wa.me chat and the report picture is
+   copied to the clipboard. The first version, an OpenCV window, is still `python -m app.live_demo`.
+   `python -m app.check_demo` compares the demo's features with the research pipeline on test clips.
 5. **Second experiment.** `caffeinate -i python -m src.icoach.gan_features` (about 5 hours), then notebook 09.
    `python -m src.icoach.pvalues` reproduces the p-values of the first model.
 

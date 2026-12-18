@@ -10,8 +10,9 @@ pandas
 numpy
 scikit-learn
 six
-# live demo (app/live_demo.py)
+# live demo (app/live_demo.py, app/web_demo.py)
 sounddevice
 pillow
 arabic-reshaper
 python-bidi
+flask

@@ -1,0 +1,245 @@
+"""Interview Coach — turn one practice session into indicators, an analysis and recommendations.
+
+Pure functions (no camera, no models), so the logic can be tested and read on its own.
+
+The thresholds are the ones the live demo already used:
+    * eye contact, smile and light: cues that separated high and low scorers in the dataset
+      (the paper: the "well lit" probe correlated with the interview label as strongly as
+      "looking at the camera", r = 0.39 and 0.38);
+    * voice: eGeMAPS measures compared with the median of the top and bottom quarter of the dataset.
+The scores are what strangers would probably think of a 15-second clip. They are not a hiring decision.
+"""
+import numpy as np
+
+# ---------------------------------------------------------------- thresholds (same as app/live_demo.py)
+EYE_OK, EYE_GOOD = 0.60, 0.75          # share of frames looking at the camera
+SMILE_OK, SMILE_GOOD = 0.08, 0.18      # MediaPipe smile blendshape, mean of both sides
+LIGHT_OK, LIGHT_GOOD, LIGHT_HIGH = 85, 110, 215   # mean grey level of the face (0-255)
+
+GOOD, OK, WORK = "good", "ok", "work"
+
+LABELS = {
+    "eye": ("Eye contact", "التواصل البصري"),
+    "light": ("Light on the face", "الإضاءة على الوجه"),
+    "smile": ("Smile", "الابتسامة"),
+    "loudness": ("Voice loudness", "علوّ الصوت"),
+    "pitch_variation": ("Tone variation", "تنويع نبرة الصوت"),
+    "syllable_rate": ("Speaking pace", "سرعة الكلام"),
+    "pause_length": ("Pauses", "التوقفات"),
+}
+
+ADVICE = {
+    "eye": {
+        "en": ["Look at the camera lens, not at your own picture on the screen.",
+               "Put the video window just under the camera so your eyes stay close to it."],
+        "ar": ["انظر إلى عدسة الكاميرا لا إلى صورتك على الشاشة.",
+               "ضع نافذة الفيديو تحت الكاميرا مباشرة حتى تبقى عيناك قريبتين منها."],
+    },
+    "light": {
+        "en": ["Sit facing a window or a lamp so the light falls on your face.",
+               "Avoid a bright window or lamp behind you."],
+        "ar": ["اجلس مقابل نافذة أو مصباح حتى يقع الضوء على وجهك.",
+               "تجنّب وجود نافذة أو مصباح قوي خلفك."],
+    },
+    "light_high": {
+        "en": ["The face is over-lit: move the lamp a little further away or use softer light."],
+        "ar": ["الإضاءة على وجهك قوية جداً: أبعد المصباح قليلاً أو استخدم ضوءاً أنعم."],
+    },
+    "smile": {
+        "en": ["Start and finish your answer with a light, natural smile.",
+               "Smile when you greet and when you say your name."],
+        "ar": ["ابدأ إجابتك واختمها بابتسامة خفيفة وطبيعية.",
+               "ابتسم عند التحية وعند ذكر اسمك."],
+    },
+    "loudness": {
+        "en": ["Speak a little louder, as if the listener sits two metres away.",
+               "Keep the microphone at a steady distance."],
+        "ar": ["ارفع صوتك قليلاً كأن المستمع يجلس على بعد مترين.",
+               "حافظ على مسافة ثابتة من الميكروفون."],
+    },
+    "pitch_variation": {
+        "en": ["Stress the key word in each sentence; a flat tone sounds less engaged.",
+               "Read one answer aloud twice, the second time with more expression."],
+        "ar": ["شدّد على الكلمة المهمة في كل جملة؛ النبرة الرتيبة تبدو أقل حماساً.",
+               "اقرأ إجابة واحدة بصوت عالٍ مرتين، والثانية بتعبير أكبر."],
+    },
+    "syllable_rate": {
+        "en": ["Keep a steady, comfortable pace; pause briefly between ideas instead of rushing."],
+        "ar": ["حافظ على سرعة كلام مريحة وثابتة، وتوقف قليلاً بين الأفكار بدل الاستعجال."],
+    },
+    "pause_length": {
+        "en": ["Shorten long silences: prepare the first sentence of each answer in advance."],
+        "ar": ["قصّر فترات الصمت الطويلة: جهّز الجملة الأولى من كل إجابة مسبقاً."],
+    },
+}
+
+# order of importance in the report (light and eye contact first: the strongest cues in the dataset)
+ORDER = ["light", "eye", "loudness", "pitch_variation", "syllable_rate", "pause_length", "smile"]
+
+
+def _status(v, ok, good):
+    return GOOD if v >= good else (OK if v >= ok else WORK)
+
+
+def visual_indicators(eye, smile, light):
+    """Eye contact, smile and light -> list of indicator dicts."""
+    out = []
+    out.append({"key": "eye", "value": eye, "shown": f"{eye * 100:.0f}%", "target": f"≥ {EYE_OK * 100:.0f}%",
+                "status": _status(eye, EYE_OK, EYE_GOOD),
+                "why_en": f"You looked at the camera {eye * 100:.0f}% of the time.",
+                "why_ar": f"نظرت إلى الكاميرا {eye * 100:.0f}% من الوقت."})
+    st = _status(light, LIGHT_OK, LIGHT_GOOD)
+    if light > LIGHT_HIGH:
+        st = OK
+    out.append({"key": "light", "value": light, "shown": f"{light:.0f}/255", "target": f"≥ {LIGHT_OK}",
+                "status": st, "high": light > LIGHT_HIGH,
+                "why_en": f"Average brightness of your face: {light:.0f} of 255.",
+                "why_ar": f"متوسط إضاءة وجهك: {light:.0f} من 255."})
+    out.append({"key": "smile", "value": smile, "shown": f"{smile * 100:.0f}%", "target": f"≥ {SMILE_OK * 100:.0f}%",
+                "status": _status(smile, SMILE_OK, SMILE_GOOD),
+                "why_en": f"Smile strength: {smile * 100:.0f}% on average.",
+                "why_ar": f"قوة الابتسامة: {smile * 100:.0f}% في المتوسط."})
+    return out
+
+
+def voice_indicators(prosody):
+    """prosody: key -> {you, top25, bottom25} (eGeMAPS). Compared with the dataset's top and bottom quarter."""
+    out = []
+    for key in ["loudness", "pitch_variation", "syllable_rate", "pause_length"]:
+        p = prosody.get(key)
+        if not p:
+            continue
+        top, bot, you = p["top25"], p["bottom25"], p["you"]
+        if abs(top - bot) <= 0.05 * (abs(top) + 1e-6):         # does not separate high and low scorers
+            continue
+        good_is_high = top > bot
+        mid = (top + bot) / 2
+        if good_is_high:
+            status = GOOD if you >= top else (OK if you >= mid else WORK)
+        else:
+            status = GOOD if you <= top else (OK if you <= mid else WORK)
+        side_en = "higher" if good_is_high else "lower"
+        side_ar = "الأعلى" if good_is_high else "الأقل"
+        out.append({"key": key, "value": you, "shown": f"{you:.2f}", "target": f"{top:.2f}",
+                    "status": status,
+                    "why_en": f"Yours: {you:.2f}. Speakers rated in the top quarter: {top:.2f}, "
+                              f"bottom quarter: {bot:.2f} ({side_en} is better here).",
+                    "why_ar": f"قيمتك: {you:.2f}. المتحدثون في الربع الأعلى: {top:.2f}، "
+                              f"وفي الربع الأدنى: {bot:.2f} (القيمة {side_ar} أفضل هنا)."})
+    return out
+
+
+def moment_issues(cues):
+    """Which visual cues were weak at one moment (for the annotated photo)."""
+    issues = []
+    if cues.get("eye", 1) < EYE_OK:
+        issues.append(("Not looking at the camera", "لا تنظر إلى الكاميرا"))
+    if cues.get("light", 255) < LIGHT_OK:
+        issues.append(("Face too dark", "الوجه معتم"))
+    elif cues.get("light", 0) > LIGHT_HIGH:
+        issues.append(("Face over-lit", "إضاءة زائدة على الوجه"))
+    if cues.get("smile", 1) < SMILE_OK:
+        issues.append(("No smile", "بلا ابتسامة"))
+    return issues
+
+
+def moment_strengths(cues):
+    good = []
+    if cues.get("eye", 0) >= EYE_GOOD:
+        good.append(("Eye contact", "تواصل بصري"))
+    if LIGHT_GOOD <= cues.get("light", 0) <= LIGHT_HIGH:
+        good.append(("Good light", "إضاءة جيدة"))
+    if cues.get("smile", 0) >= SMILE_GOOD:
+        good.append(("Smile", "ابتسامة"))
+    return good
+
+
+def band(pct):
+    """Plain-language band for a percentile."""
+    if pct >= 75:
+        return "Strong first impression", "انطباع أول قوي"
+    if pct >= 50:
+        return "Above average", "أعلى من المتوسط"
+    if pct >= 25:
+        return "Below average", "أقل من المتوسط"
+    return "Needs practice", "يحتاج إلى تدريب"
+
+
+def analyse(updates, frame_cues, prosody_list):
+    """updates: one dict per model update during the session
+         {t, interview_pct, neuroticism_pct, extraversion_pct, eye, smile, light, snap}
+       frame_cues: per-frame lists {eye: [...], smile: [...], light: [...]}
+       prosody_list: list of prosody dicts (one per update) from the scorer
+    Returns the whole report as a dict (also what the browser shows)."""
+    if not updates:
+        return None
+    pct = np.array([u["interview_pct"] for u in updates])
+    calm = float(np.mean([u["neuroticism_pct"] for u in updates]))
+    energy = float(np.mean([u["extraversion_pct"] for u in updates]))
+    eye = float(np.mean(frame_cues["eye"])) if frame_cues["eye"] else 0.0
+    smile = float(np.mean(frame_cues["smile"])) if frame_cues["smile"] else 0.0
+    light = float(np.mean(frame_cues["light"])) if frame_cues["light"] else 0.0
+
+    prosody = {}
+    for key in ["loudness", "pitch_variation", "syllable_rate", "pause_length"]:
+        vals = [p[key] for p in prosody_list if p and key in p]
+        if vals:
+            prosody[key] = {"you": float(np.mean([v["you"] for v in vals])),
+                            "top25": vals[0]["top25"], "bottom25": vals[0]["bottom25"]}
+
+    indicators = visual_indicators(eye, smile, light) + voice_indicators(prosody)
+    by_key = {i["key"]: i for i in indicators}
+
+    recs = []
+    for key in ORDER:
+        ind = by_key.get(key)
+        if not ind or ind["status"] == GOOD:
+            continue
+        adv = ADVICE["light_high"] if key == "light" and ind.get("high") else ADVICE[key]
+        recs.append({"key": key, "title_en": LABELS[key][0], "title_ar": LABELS[key][1],
+                     "status": ind["status"], "why_en": ind["why_en"], "why_ar": ind["why_ar"],
+                     "how_en": adv["en"], "how_ar": adv["ar"]})
+    recs.sort(key=lambda r: 0 if r["status"] == WORK else 1)        # weakest first, keep ORDER inside
+    strengths = [{"key": i["key"], "en": LABELS[i["key"]][0], "ar": LABELS[i["key"]][1]}
+                 for i in indicators if i["status"] == GOOD]
+
+    worst = int(np.argmin(pct))
+    best = int(np.argmax(pct))
+    mean_pct = float(pct.mean())
+    b_en, b_ar = band(mean_pct)
+    return {
+        "n_updates": len(updates),
+        "duration": float(updates[-1]["t"] - updates[0]["t"] + 15.0),
+        "interview_pct": mean_pct, "interview_min": float(pct.min()), "interview_max": float(pct.max()),
+        "band_en": b_en, "band_ar": b_ar,
+        "calm_pct": calm, "energy_pct": energy,
+        "timeline": [{"t": float(u["t"] - updates[0]["t"]), "pct": float(u["interview_pct"])} for u in updates],
+        "indicators": [{**i, "label_en": LABELS[i["key"]][0], "label_ar": LABELS[i["key"]][1]} for i in indicators],
+        "strengths": strengths,
+        "recommendations": recs[:4],
+        "worst": {"i": worst, "t": float(updates[worst]["t"] - updates[0]["t"]), "pct": float(pct[worst]),
+                  "issues": moment_issues(updates[worst])},
+        "best": {"i": best, "t": float(updates[best]["t"] - updates[0]["t"]), "pct": float(pct[best]),
+                 "good": moment_strengths(updates[best])},
+    }
+
+
+def whatsapp_text(name, report):
+    """The message that goes with the report picture (Arabic first, then English)."""
+    r = report
+    lines = [f"مرحباً {name} 👋", "نتيجة تدريبك على المقابلة — Interview Coach", "",
+             f"• انطباع المقابلة: أعلى من {r['interview_pct']:.0f}% من مقاطع البيانات ({r['band_ar']})",
+             f"• الهدوء: {r['calm_pct']:.0f}%   • الحيوية: {r['energy_pct']:.0f}%", ""]
+    if r["strengths"]:
+        lines.append("✅ نقاط قوتك: " + "، ".join(s["ar"] for s in r["strengths"]))
+    if r["recommendations"]:
+        lines.append("🎯 ما تحسّنه:")
+        for k, rec in enumerate(r["recommendations"], 1):
+            lines.append(f"{k}) {rec['title_ar']}: {rec['how_ar'][0]}")
+    lines += ["", "—", f"Hi {name}! Your interview practice result:",
+              f"• Interview impression: higher than {r['interview_pct']:.0f}% of the dataset clips ({r['band_en']})"]
+    if r["recommendations"]:
+        lines.append("Improve: " + "; ".join(f"{rec['title_en']} — {rec['how_en'][0]}" for rec in r["recommendations"]))
+    lines += ["", "التقرير الكامل مع صورتك في الصورة المرفقة.",
+              "هذه تقديرات لانطباع المشاهدين عن مقطع قصير، وليست قراراً للتوظيف."]
+    return "\n".join(lines)
