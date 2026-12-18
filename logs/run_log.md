@@ -64,3 +64,10 @@
 - WhatsApp: wa.me link with the message ready; the report picture is copied to the macOS clipboard (Cmd+V in the chat).
   Nothing is saved or sent without the consent box. Sessions in app/sessions/ (git-ignored).
 - Tested in a container with --fake models and a test video; real camera test on the Mac by Ismail.
+
+## 2026-12-18 (afternoon) — web demo v2
+- Record-then-analyse: the browser records (camera only after Start, full screen, 3-2-1 countdown, 20-90 s),
+  app/analyze_video.py runs the live-demo pipeline over the recording, report as PNG and PDF.
+- Name and phone required. WhatsApp only in local mode; --public = download only, recording deleted after analysis,
+  name/phone/score kept in app/sessions/participants.csv. Font Tajawal for page and report. No LLM.
+- Tested in a container with --fake models and Chrome's fake camera.

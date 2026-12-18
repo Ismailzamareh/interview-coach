@@ -17,16 +17,15 @@ STATUS = {"good": (GREEN, "Good", "جيد"), "ok": (AMBER, "OK", "مقبول"), 
 W = 1080
 PAD = 48
 
-LATIN = ["/System/Library/Fonts/Supplemental/Arial.ttf", "/Library/Fonts/Arial.ttf",
+FONTS = Path(__file__).resolve().parent / "static" / "fonts"      # Tajawal (SIL Open Font License)
+LATIN = [str(FONTS / "Tajawal-Medium.ttf"), "/System/Library/Fonts/Supplemental/Arial.ttf",
          "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
-LATIN_B = ["/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/Library/Fonts/Arial Bold.ttf",
+LATIN_B = [str(FONTS / "Tajawal-Bold.ttf"), "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
-ARABIC = ["/System/Library/Fonts/SFArabic.ttf", "/System/Library/Fonts/Supplemental/GeezaPro.ttc",
-          "/System/Library/Fonts/GeezaPro.ttc", "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
-          "/Library/Fonts/Arial Unicode.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
-ARABIC_B = ["/System/Library/Fonts/SFArabic.ttf", "/System/Library/Fonts/Supplemental/GeezaPro.ttc",
-            "/System/Library/Fonts/GeezaPro.ttc", "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
+ARABIC = [str(FONTS / "Tajawal-Medium.ttf"), "/System/Library/Fonts/SFArabic.ttf",
+          "/System/Library/Fonts/Supplemental/GeezaPro.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
+ARABIC_B = [str(FONTS / "Tajawal-Bold.ttf"), "/System/Library/Fonts/SFArabic.ttf",
+            "/System/Library/Fonts/Supplemental/GeezaPro.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
 
 RAQM = features.check("raqm")
 if not RAQM:
@@ -287,6 +286,12 @@ def build(report, name, worst_img=None, best_img=None):
     y = paragraph(d, PAD, y, "تقديرات لانطباع مشاهدين غرباء عن مقطع مدته 15 ثانية، للتدريب فقط وليست لقرارات التوظيف.",
                   font(20, ar=True), GREY, inner, ar=True)
     return img.crop((0, 0, W, y + 30))
+
+
+def to_pdf_bytes(img):
+    b = io.BytesIO()
+    img.convert("RGB").save(b, "PDF", resolution=130)
+    return b.getvalue()
 
 
 def to_png_bytes(img):

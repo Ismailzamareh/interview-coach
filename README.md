@@ -104,12 +104,14 @@ pip install -r requirements-mac.txt
    (about 4 hours on an M1-series MacBook Pro; resumable every 500 clips). See `RUN_STEP6.md`.
 3. **Models.** Run notebooks 07 and 08, then `python src/icoach/ablation_modalities.py`.
 4. **Demo.** `python -m app.train_demo_models`, then `python -m app.web_demo` (or double-click
-   `Interview Coach.command`); the page opens at http://127.0.0.1:8765. A practice session ends with a
-   report: indicators, an analysis, recommendations in Arabic and English, and the participant's photo at the
-   weakest and the strongest moment. With the participant's consent the report is saved in `app/sessions/`
-   (not in git) and can be sent on WhatsApp: the message opens in a wa.me chat and the report picture is
-   copied to the clipboard. The first version, an OpenCV window, is still `python -m app.live_demo`.
-   `python -m app.check_demo` compares the demo's features with the research pipeline on test clips.
+   `Interview Coach.command`); the page opens at http://127.0.0.1:8765. The participant enters name and phone,
+   presses Start (camera on, full screen, countdown), answers a practice question for 20–90 s and gets a report:
+   indicators, an analysis, recommendations in Arabic and English, and the participant's photo at the weakest and
+   the strongest moment, as a picture or PDF. On your own computer the report can also be sent on WhatsApp
+   (wa.me chat + picture on the clipboard). `--public` runs the same page for a server behind HTTPS
+   (download only, recordings deleted after analysis). Reports stay in `app/sessions/` (not in git).
+   The live OpenCV demo is still `python -m app.live_demo`; `python -m app.check_demo` compares the demo's
+   features with the research pipeline on test clips. Font: Tajawal (SIL Open Font License, `app/static/fonts`).
 5. **Second experiment.** `caffeinate -i python -m src.icoach.gan_features` (about 5 hours), then notebook 09.
    `python -m src.icoach.pvalues` reproduces the p-values of the first model.
 

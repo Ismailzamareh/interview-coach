@@ -1,0 +1,110 @@
+"""Interview Coach — analyse one recorded practice session (the web demo records in the browser).
+
+The same steps as the live demo (app/live_demo.py), run over the recording:
+    * every frame: MediaPipe face landmarks -> eye contact, smile, light on the face
+    * every 0.25 s: a face crop and a full frame are kept
+    * every 3 s (from 5 s on): the last 15 s (16 face crops, 4 frames, the audio) go to the models
+      of notebook 07 (CLIP, WavLM, eGeMAPS -> ridge per kind -> stacker) in the scorer process
+The result is what app.coach.analyse needs, plus a photo of the participant at each model update.
+"""
+import subprocess
+import tempfile
+from collections import deque
+from pathlib import Path
+
+import numpy as np
+
+from app.live_demo import N_FACE, N_SCENE, SAMPLE_RATE, STORE_EVERY, UPDATE_EVERY, WINDOW, eye_contact
+
+FPS = 15                 # frames per second used for the analysis
+MAX_SECONDS = 120
+
+
+def normalise(src, workdir):
+    """Any browser recording (webm / mp4) -> mp4 at 15 fps (max 1280 px wide) + 16 kHz mono audio."""
+    vid, wav = Path(workdir) / "v.mp4", Path(workdir) / "a.raw"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-t", str(MAX_SECONDS), "-an",
+                    "-vf", f"fps={FPS},scale='min(1280,iw)':-2", "-c:v", "libx264", "-preset", "veryfast",
+                    "-crf", "23", str(vid)], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-t", str(MAX_SECONDS), "-vn", "-ac", "1",
+                    "-ar", str(SAMPLE_RATE), "-f", "s16le", str(wav)], check=True)
+    audio = np.frombuffer(wav.read_bytes(), np.int16).astype("float32") / 32768.0 if wav.exists() else np.zeros(0, "float32")
+    return vid, audio
+
+
+def analyse_recording(src, face_an, letterbox, score_window, progress=lambda f: None):
+    """src: the uploaded recording. face_an: app.live_demo.FaceAnalyser. letterbox: src.icoach.multimodal.letterbox.
+    score_window(job) -> (result, prosody) from the scorer process.
+    Returns updates, frame_cues, prosody_list, snaps (JPEG bytes, mirrored like the preview)."""
+    import cv2
+    with tempfile.TemporaryDirectory() as tmp:
+        vid, audio = normalise(src, tmp)
+        cap = cv2.VideoCapture(str(vid))
+        n_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 1
+        duration = n_frames / FPS
+        if duration < 8:
+            raise ValueError("Recording too short (less than 8 s). / التسجيل قصير جداً.")
+        targets = list(np.arange(5.0, duration + 1e-6, UPDATE_EVERY))
+        if not targets or targets[-1] < duration - 1.0:
+            targets.append(duration)
+
+        store = deque()
+        eye_hist, smile_hist, light_hist = deque(maxlen=3 * FPS), deque(maxlen=FPS), deque(maxlen=FPS)
+        frame_cues = {"eye": [], "smile": [], "light": []}
+        updates, prosody_list, snaps = [], [], []
+        last_store, i, ti = -1e9, 0, 0
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            now = i / FPS
+            i += 1
+            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            face = face_an(rgb)
+            ec = eye_contact(face)
+            b = face["blend"] if face else {}
+            sm = (b.get("mouthSmileLeft", 0) + b.get("mouthSmileRight", 0)) / 2
+            eye_hist.append(ec); smile_hist.append(sm)
+            frame_cues["eye"].append(ec); frame_cues["smile"].append(sm)
+            if face is not None:
+                h, w = frame.shape[:2]
+                x0, x1 = int(face["xs"].min() * w), int(face["xs"].max() * w)
+                y0, y1 = int(face["ys"].min() * h), int(face["ys"].max() * h)
+                roi = frame[max(y0, 0):max(y1, 1), max(x0, 0):max(x1, 1)]
+                if roi.size:
+                    li = float(cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY).mean())
+                    light_hist.append(li); frame_cues["light"].append(li)
+            if now - last_store >= STORE_EVERY:
+                last_store = now
+                F = face_an.F
+                crop = F._crop(rgb, face["xs"], face["ys"]) if face is not None else F._center_crop(rgb)
+                store.append((now, crop, letterbox(rgb)))
+                while store and store[0][0] < now - WINDOW:
+                    store.popleft()
+
+            if ti < len(targets) and now >= targets[ti] - 1e-6:
+                ti += 1
+                items = list(store)
+                fi = np.linspace(0, len(items) - 1, N_FACE).astype(int)
+                si = np.linspace(0, len(items) - 1, N_SCENE).astype(int)
+                a0 = int(max(0.0, now - WINDOW) * SAMPLE_RATE)
+                job = {"faces": [items[k][1] for k in fi], "scenes": [items[k][2] for k in si],
+                       "audio": audio[a0:int(now * SAMPLE_RATE)], "t": now}
+                result, prosody = score_window(job)
+                cues = {"eye": float(np.mean(eye_hist)), "smile": float(np.mean(smile_hist)),
+                        "light": float(np.mean(light_hist)) if light_hist else 0.0}
+                updates.append({"t": now, **{k + "_pct": v["percentile"] for k, v in result.items()}, **cues})
+                prosody_list.append(prosody)
+                view = cv2.flip(frame, 1)
+                if face is not None:
+                    vh, vw = view.shape[:2]
+                    col = (120, 200, 90) if ec else (60, 180, 240)
+                    for x, y in zip(face["xs"][::3], face["ys"][::3]):
+                        cv2.circle(view, (int((1 - x) * vw), int(y * vh)), 2, col, -1, cv2.LINE_AA)
+                small = cv2.resize(view, (640, int(640 * view.shape[0] / view.shape[1])))
+                snaps.append(cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 88])[1].tobytes())
+                progress(min(0.99, now / duration))
+        cap.release()
+    progress(1.0)
+    return {"updates": updates, "frame_cues": frame_cues, "prosody": prosody_list, "snaps": snaps,
+            "duration": duration}

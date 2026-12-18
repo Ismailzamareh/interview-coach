@@ -84,18 +84,18 @@ def _status(v, ok, good):
 def visual_indicators(eye, smile, light):
     """Eye contact, smile and light -> list of indicator dicts."""
     out = []
-    out.append({"key": "eye", "value": eye, "shown": f"{eye * 100:.0f}%", "target": f"≥ {EYE_OK * 100:.0f}%",
+    out.append({"key": "eye", "value": eye, "shown": f"{eye * 100:.0f}%", "target": f"{EYE_OK * 100:.0f}%+",
                 "status": _status(eye, EYE_OK, EYE_GOOD),
                 "why_en": f"You looked at the camera {eye * 100:.0f}% of the time.",
                 "why_ar": f"نظرت إلى الكاميرا {eye * 100:.0f}% من الوقت."})
     st = _status(light, LIGHT_OK, LIGHT_GOOD)
     if light > LIGHT_HIGH:
         st = OK
-    out.append({"key": "light", "value": light, "shown": f"{light:.0f}/255", "target": f"≥ {LIGHT_OK}",
+    out.append({"key": "light", "value": light, "shown": f"{light:.0f}/255", "target": f"{LIGHT_OK}+",
                 "status": st, "high": light > LIGHT_HIGH,
                 "why_en": f"Average brightness of your face: {light:.0f} of 255.",
                 "why_ar": f"متوسط إضاءة وجهك: {light:.0f} من 255."})
-    out.append({"key": "smile", "value": smile, "shown": f"{smile * 100:.0f}%", "target": f"≥ {SMILE_OK * 100:.0f}%",
+    out.append({"key": "smile", "value": smile, "shown": f"{smile * 100:.0f}%", "target": f"{SMILE_OK * 100:.0f}%+",
                 "status": _status(smile, SMILE_OK, SMILE_GOOD),
                 "why_en": f"Smile strength: {smile * 100:.0f}% on average.",
                 "why_ar": f"قوة الابتسامة: {smile * 100:.0f}% في المتوسط."})
