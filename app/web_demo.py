@@ -115,10 +115,11 @@ class Service:
             from PIL import Image
             worst_img = Image.open(io.BytesIO(rec["snaps"][report["worst"]["i"]]))
             best_img = Image.open(io.BytesIO(rec["snaps"][report["best"]["i"]]))
-            card = report_card.build(report, p["name"], worst_img, best_img)
+            lang = p.get("lang", "ar")
+            card = report_card.build(report, p["name"], worst_img, best_img, lang=lang)
             png, pdf = report_card.to_png_bytes(card), report_card.to_pdf_bytes(card)
             number = wa_number(p["cc"], p["phone"])
-            text = coach.whatsapp_text(p["name"], report)
+            text = coach.whatsapp_text(p["name"], report, lang)
             rid = time.strftime("%Y%m%d_%H%M%S_") + jid[:4]
             entry = {"png": png, "pdf": pdf, "dir": None, "t": time.time(), "name": p["name"]}
             SESSIONS.mkdir(parents=True, exist_ok=True)
@@ -215,7 +216,9 @@ def make_app(svc):
                         for g in json.loads(request.form.get("segments") or "[]")][:10]
         except (ValueError, TypeError, KeyError):
             segments = []
-        jid = svc.submit(tmp.name, {"name": name, "phone": phone, "cc": cc, "ignore": ignore, "segments": segments})
+        lang = "en" if request.form.get("lang") == "en" else "ar"
+        jid = svc.submit(tmp.name, {"name": name, "phone": phone, "cc": cc, "ignore": ignore, "segments": segments,
+                                    "lang": lang})
         return jsonify(ok=True, job=jid)
 
     @app.get("/api/job/<jid>")

@@ -256,35 +256,53 @@ def analyse(updates, frame_cues, prosody_list, speech=None, segments=None, frame
     }
 
 
-def whatsapp_text(name, report):
-    """The message that goes with the report picture (Arabic first, then English)."""
-    r = report
-    lines = [f"مرحباً {name}", "نتيجة تدريبك على المقابلة — Interview Coach", "",
-             f"• انطباع المقابلة: أعلى من {r['interview_pct']:.0f}% من مقاطع البيانات ({r['band_ar']})",
-             f"• الهدوء: {r['calm_pct']:.0f}%   • الحيوية: {r['energy_pct']:.0f}%", ""]
-    if r["strengths"]:
-        lines.append("نقاط قوتك: " + "، ".join(s["ar"] for s in r["strengths"]))
-    if r.get("questions") and len(r["questions"]) > 1:
-        lines.append("حسب السؤال:")
-        for q in r["questions"]:
-            sc = f"{q['pct']:.0f}%" if q["pct"] is not None else "إجابة قصيرة"
-            fo = ("، ركّز على: " + "، ".join(f["ar"] for f in q["focus"])) if q["focus"] else ""
-            lines.append(f"س{q['n']} ({q['q_ar']}): {sc}{fo}")
-        lines.append("")
-    if r["recommendations"]:
-        lines.append("ما تحسّنه:")
-        for k, rec in enumerate(r["recommendations"], 1):
-            lines.append(f"{k}) {rec['title_ar']}: {rec['how_ar'][0]}")
-    if r.get("no_speech"):
-        lines.insert(4, "تنبيه: لم نسمع إجابة في التسجيل، لذلك النتيجة غير معبّرة. أعد الاختبار وأنت تتحدث.")
-    lines += ["", "—", f"Hi {name}! Your interview practice result:",
-              f"• Interview impression: higher than {r['interview_pct']:.0f}% of the dataset clips ({r['band_en']})"]
-    if r["recommendations"]:
-        lines.append("Improve: " + "; ".join(f"{rec['title_en']} — {rec['how_en'][0]}" for rec in r["recommendations"]))
-    lines += ["", "التقرير الكامل مع صورتك في الصورة المرفقة.",
+def whatsapp_text(name, report, lang="ar"):
+    """The message that goes with the report picture, in the participant's language."""
+    r, ar = report, lang == "ar"
+    L = []
+    if ar:
+        L += [f"مرحباً {name}", "نتيجة تدريبك على المقابلة — مدرّب المقابلات", "",
+              f"• انطباع المقابلة: أعلى من {r['interview_pct']:.0f}% من مقاطع البيانات ({r['band_ar']})"]
+        if r.get("no_speech"):
+            L.append("تنبيه: لم نسمع إجابة في التسجيل، لذلك النتيجة غير معبّرة. أعد الاختبار وأنت تتحدث.")
+        L += [f"• الهدوء: {r['calm_pct']:.0f}%   • الحيوية: {r['energy_pct']:.0f}%", ""]
+        if r["strengths"]:
+            L.append("نقاط قوتك: " + "، ".join(s["ar"] for s in r["strengths"]))
+        if r.get("questions") and len(r["questions"]) > 1:
+            L.append("حسب السؤال:")
+            for q in r["questions"]:
+                sc = f"{q['pct']:.0f}%" if q["pct"] is not None else "إجابة قصيرة"
+                fo = ("، ركّز على: " + "، ".join(f["ar"] for f in q["focus"])) if q["focus"] else ""
+                L.append(f"س{q['n']} ({q['q_ar']}): {sc}{fo}")
+            L.append("")
+        if r["recommendations"]:
+            L.append("ما تحسّنه:")
+            for k, rec in enumerate(r["recommendations"], 1):
+                L.append(f"{k}) {rec['title_ar']}: {rec['how_ar'][0]}")
+        L += ["", "التقرير الكامل مع صورتك في الصورة المرفقة.",
               "هذه تقديرات لانطباع المشاهدين عن مقطع قصير، وليست قراراً للتوظيف."]
-    return "\n".join(lines)
-
+    else:
+        L += [f"Hi {name},", "Your interview practice result — Interview Coach", "",
+              f"• Interview impression: higher than {r['interview_pct']:.0f}% of the dataset clips ({r['band_en']})"]
+        if r.get("no_speech"):
+            L.append("Note: no answer was heard in the recording, so the score is not meaningful. Please try again speaking aloud.")
+        L += [f"• Calm: {r['calm_pct']:.0f}%   • Energy: {r['energy_pct']:.0f}%", ""]
+        if r["strengths"]:
+            L.append("Your strengths: " + ", ".join(s["en"] for s in r["strengths"]))
+        if r.get("questions") and len(r["questions"]) > 1:
+            L.append("By question:")
+            for q in r["questions"]:
+                sc = f"{q['pct']:.0f}%" if q["pct"] is not None else "short answer"
+                fo = (", focus on: " + ", ".join(f["en"] for f in q["focus"])) if q["focus"] else ""
+                L.append(f"Q{q['n']} ({q['q_en']}): {sc}{fo}")
+            L.append("")
+        if r["recommendations"]:
+            L.append("To improve:")
+            for k, rec in enumerate(r["recommendations"], 1):
+                L.append(f"{k}) {rec['title_en']}: {rec['how_en'][0]}")
+        L += ["", "The full report with your photo is in the attached picture.",
+              "These are estimates of how viewers perceive a short clip, not a hiring decision."]
+    return "\n".join(L)
 
 # ---------------------------------------------------------------- one result per question
 WINDOW_S = 15.0           # the model looks at the last 15 s

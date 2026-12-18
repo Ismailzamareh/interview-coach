@@ -151,21 +151,90 @@ def pill(d, x, y, text, f, bg, fg=WHITE, ar=False, right=False):
     return w, h
 
 
-def annotate(img, labels, colour, title_en, title_ar):
+class Page:
+    """Drawing helpers for one language: English left-to-right, Arabic right-to-left (mirrored layout)."""
+
+    def __init__(self, d, lang):
+        self.d, self.ar = d, (lang == "ar")
+
+    def f(self, size, bold=False):
+        return font(size, ar=self.ar, bold=bold)
+
+    def x(self, off):                       # distance from the start side -> pixel x
+        return W - PAD - off if self.ar else PAD + off
+
+    def text(self, off, y, t, size, fill, bold=False, end=False):
+        """At `off` from the start side (or from the end side if end=True)."""
+        f = self.f(size, bold)
+        if end:
+            x = PAD + off if self.ar else W - PAD - off
+            if self.ar:
+                draw_text(self.d, (x, y), t, f, fill, ar=False, anchor="la") if not _has_ar(t) else \
+                    self._ar_at(x, y, t, f, fill, "la")
+            else:
+                draw_text(self.d, (x, y), t, f, fill, anchor="ra")
+        else:
+            x = self.x(off)
+            if self.ar:
+                self._ar_at(x, y, t, f, fill, "ra")
+            else:
+                draw_text(self.d, (x, y), t, f, fill, anchor="la")
+
+    def _ar_at(self, x, y, t, f, fill, anchor):
+        tt, kw = _ar(t)
+        self.d.text((x, y), tt, font=f, fill=fill, anchor=anchor, **kw)
+
+    def para(self, off, y, t, size, fill, width, bold=False, gap=8):
+        f = self.f(size, bold)
+        h = f.size + gap
+        for line in wrap(self.d, t, f, width, self.ar):
+            if self.ar:
+                self._ar_at(self.x(off), y, line, f, fill, "ra")
+            else:
+                draw_text(self.d, (self.x(off), y), line, f, fill)
+            y += h
+        return y
+
+    def pill(self, off, y, t, size, bg, end=False, bold=True):
+        f = self.f(size, bold)
+        tw = text_w(self.d, t, f, self.ar)
+        w, h = tw + 28, f.size + 16
+        at_right = (self.ar and not end) or (not self.ar and end)
+        x0 = (W - PAD - off - w) if at_right else (PAD + off)
+        self.d.rounded_rectangle([x0, y, x0 + w, y + h], radius=h // 2, fill=bg)
+        if self.ar:
+            self._ar_at(x0 + w - 14, y + 7, t, f, WHITE, "ra")
+        else:
+            draw_text(self.d, (x0 + 14, y + 7), t, f, WHITE)
+        return w, h
+
+
+def annotate(img, labels, colour, title, lang):
     """The participant's photo with coloured labels for what happened at that moment."""
     img = img.convert("RGB")
     d = ImageDraw.Draw(img)
+    ar = lang == "ar"
     d.rectangle([0, 0, img.width - 1, img.height - 1], outline=colour, width=8)
     y = 16
-    f = font(22, bold=True); fa = font(22, ar=True, bold=True)
-    for en, ar in labels[:3]:
-        w, h = pill(d, 16, y, en, f, colour)
-        pill(d, img.width - 16, y, ar, fa, colour, ar=True, right=True)
+    f = font(24, ar=ar, bold=True)
+    for en, a in labels[:3]:
+        t = a if ar else en
+        tw = text_w(d, t, f, ar)
+        w, h = tw + 28, f.size + 16
+        x0 = img.width - 16 - w if ar else 16
+        d.rounded_rectangle([x0, y, x0 + w, y + h], radius=h // 2, fill=colour)
+        if ar:
+            tt, kw = _ar(t); d.text((x0 + w - 14, y + 7), tt, font=f, fill=WHITE, anchor="ra", **kw)
+        else:
+            d.text((x0 + 14, y + 7), t, font=f, fill=WHITE)
         y += h + 8
     band_h = 46
     d.rectangle([0, img.height - band_h, img.width, img.height], fill=(0, 0, 0))
-    draw_text(d, (16, img.height - band_h + 11), title_en, font(22, bold=True), WHITE)
-    draw_text(d, (img.width - 16, img.height - band_h + 9), title_ar, font(22, ar=True, bold=True), WHITE, ar=True)
+    if ar:
+        tt, kw = _ar(title); d.text((img.width - 16, img.height - band_h + 9), tt, font=font(24, ar=True, bold=True),
+                                    fill=WHITE, anchor="ra", **kw)
+    else:
+        d.text((16, img.height - band_h + 11), title, font=font(24, bold=True), fill=WHITE)
     return img
 
 
@@ -174,67 +243,72 @@ def ring(d, cx, cy, r, pct, colour):
     d.arc([cx - r, cy - r, cx + r, cy + r], start=-90, end=-90 + 360 * pct / 100, fill=colour, width=26)
 
 
-def build(report, name, worst_img=None, best_img=None):
-    """report: from app.coach.analyse. worst_img / best_img: PIL images of the participant (or None)."""
+def build(report, name, worst_img=None, best_img=None, lang="ar"):
+    """report: from app.coach.analyse. worst_img / best_img: PIL images of the participant (or None).
+    lang: "ar" (right-to-left) or "en"."""
     R = report
-    img = Image.new("RGB", (W, 5200), WHITE)
+    AR = lang == "ar"
+    T = (lambda en, ar: ar) if AR else (lambda en, ar: en)
+    img = Image.new("RGB", (W, 6000), WHITE)
     d = ImageDraw.Draw(img)
+    P = Page(d, lang)
     inner = W - 2 * PAD
 
     # ---- header
     d.rectangle([0, 0, W, 230], fill=NAVY)
-    draw_text(d, (PAD, 40), "Interview Coach", font(54, bold=True), WHITE)
-    draw_text(d, (W - PAD, 44), "مدرّب المقابلات", font(46, ar=True, bold=True), WHITE, ar=True)
-    draw_text(d, (PAD, 120), name, font(36, bold=True), GOLD)
-    draw_text(d, (PAD, 172), time.strftime("%d-%m-%Y  %H:%M") + f"   ·   {R['duration']:.0f} s",
-              font(26), (200, 210, 225))
-    draw_text(d, (W - PAD, 170), "تقرير جلسة التدريب", font(28, ar=True), (200, 210, 225), ar=True)
+    P.text(0, 36, T("Interview Coach", "مدرّب المقابلات"), 54, WHITE, bold=True)
+    P.text(0, 40, T("Practice report", "تقرير جلسة التدريب"), 28, (200, 210, 225), end=True)
+    P.text(0, 120, name, 36, GOLD, bold=True)
+    P.text(0, 172, time.strftime("%d-%m-%Y  %H:%M") + f"   ·   {R['duration']:.0f} " + T("s", "ث"), 26, (200, 210, 225))
     y = 270
 
-    # ---- score
+    # ---- score: ring on the start side, text beside it
     col = GREEN if R["interview_pct"] >= 50 else (AMBER if R["interview_pct"] >= 25 else RED)
-    ring(d, PAD + 150, y + 150, 130, R["interview_pct"], col)
-    draw_text(d, (PAD + 150, y + 135), f"{R['interview_pct']:.0f}%", font(64, bold=True), INK, anchor="mm")
-    draw_text(d, (PAD + 150, y + 190), "percentile", font(22), GREY, anchor="mm")
-    x2 = PAD + 340
-    draw_text(d, (x2, y + 10), "Interview impression", font(34, bold=True), INK)
-    draw_text(d, (W - PAD, y + 56), "انطباع المقابلة", font(32, ar=True, bold=True), INK, ar=True)
-    pill(d, x2, y + 104, R["band_en"], font(24, bold=True), col)
-    pill(d, W - PAD, y + 104, R["band_ar"], font(24, ar=True, bold=True), col, ar=True, right=True)
-    yy = y + 176
-    for en, ar, v, c in [("Calm", "الهدوء", R["calm_pct"], BLUE), ("Energy", "الحيوية", R["energy_pct"], GOLD)]:
-        draw_text(d, (x2, yy), f"{en}  {v:.0f}%", font(24, bold=True), INK)
-        draw_text(d, (W - PAD, yy), ar, font(24, ar=True), GREY, ar=True)
-        d.rounded_rectangle([x2, yy + 36, W - PAD, yy + 52], radius=8, fill=LIGHT)
-        d.rounded_rectangle([x2, yy + 36, x2 + (W - PAD - x2) * v / 100, yy + 52], radius=8, fill=c)
-        yy += 70
+    cx = P.x(150)
+    ring(d, cx, y + 150, 130, R["interview_pct"], col)
+    draw_text(d, (cx, y + 135), f"{R['interview_pct']:.0f}%", font(64, bold=True), INK, anchor="mm")
+    P._ar_at(cx, y + 190, "النسبة المئوية", font(22, ar=True), GREY, "mm") if AR else \
+        draw_text(d, (cx, y + 190), "percentile", font(22), GREY, anchor="mm")
+    off2 = 340
+    P.text(off2, y + 14, T("Interview impression", "انطباع المقابلة"), 34, INK, bold=True)
+    P.pill(off2, y + 74, T(R["band_en"], R["band_ar"]), 24, col)
+    yy = y + 150
+    bar_w = inner - off2
+    for en, ar_, v, c in [("Calm", "الهدوء", R["calm_pct"], BLUE), ("Energy", "الحيوية", R["energy_pct"], GOLD)]:
+        P.text(off2, yy, f"{T(en, ar_)}  {v:.0f}%", 24, INK, bold=True)
+        if AR:
+            x1 = W - PAD - off2; x0 = x1 - bar_w
+            d.rounded_rectangle([x0, yy + 38, x1, yy + 54], radius=8, fill=LIGHT)
+            d.rounded_rectangle([x1 - bar_w * v / 100, yy + 38, x1, yy + 54], radius=8, fill=c)
+        else:
+            x0 = PAD + off2
+            d.rounded_rectangle([x0, yy + 38, x0 + bar_w, yy + 54], radius=8, fill=LIGHT)
+            d.rounded_rectangle([x0, yy + 38, x0 + bar_w * v / 100, yy + 54], radius=8, fill=c)
+        yy += 72
     y += 330
     if R.get("no_speech"):
-        d.rounded_rectangle([PAD, y, W - PAD, y + 112], radius=14, fill=(253, 236, 236))
-        draw_text(d, (PAD + 20, y + 16), "No answer was heard: this score is not meaningful.", font(26, bold=True), RED)
-        draw_text(d, (W - PAD - 20, y + 62), "لم تُسمع إجابة: هذه النتيجة غير معبّرة.", font(26, ar=True, bold=True), RED, ar=True)
-        y += 132
-    y = paragraph(d, PAD, y, "Percentile: the share of dataset clips that strangers rated lower than this session.",
-                  font(22), GREY, inner)
-    y = paragraph(d, PAD, y, "النسبة المئوية: نسبة مقاطع البيانات التي قيّمها المشاهدون أقل من هذه الجلسة.",
-                  font(22, ar=True), GREY, inner, ar=True) + 20
+        d.rounded_rectangle([PAD, y, W - PAD, y + 76], radius=14, fill=(253, 236, 236))
+        P.text(20, y + 20, T("No answer was heard: this score is not meaningful.",
+                             "لم تُسمع إجابة: هذه النتيجة غير معبّرة."), 26, RED, bold=True)
+        y += 96
+    y = P.para(0, y, T("Percentile: the share of dataset clips that strangers rated lower than this session.",
+                       "النسبة المئوية: نسبة مقاطع البيانات التي قيّمها المشاهدون أقل من هذه الجلسة."), 22, GREY, inner) + 20
 
-    # ---- indicators
-    def section(y, en, ar):
+    def section(y, en, ar_):
         d.rectangle([PAD, y, W - PAD, y + 58], fill=NAVY)
-        draw_text(d, (PAD + 18, y + 14), en, font(28, bold=True), WHITE)
-        draw_text(d, (W - PAD - 18, y + 12), ar, font(28, ar=True, bold=True), WHITE, ar=True)
+        P.text(18, y + 13, T(en, ar_), 28, WHITE, bold=True)
         return y + 80
 
+    # ---- indicators
     y = section(y, "Indicators", "المؤشرات")
     for ind in R["indicators"]:
         c, s_en, s_ar = STATUS[ind["status"]]
         d.rounded_rectangle([PAD, y, W - PAD, y + 96], radius=14, fill=LIGHT)
-        d.ellipse([PAD + 18, y + 34, PAD + 46, y + 62], fill=c)
-        draw_text(d, (PAD + 64, y + 14), ind["label_en"], font(28, bold=True), INK)
-        draw_text(d, (PAD + 64, y + 54), f"{ind['shown']}   (target {ind['target']})", font(22), GREY)
-        draw_text(d, (W - PAD - 18, y + 12), ind["label_ar"], font(26, ar=True, bold=True), INK, ar=True)
-        pill(d, W - PAD - 18, y + 50, f"{s_en} · {s_ar}", font(20, ar=True, bold=True), c, ar=False, right=True)
+        dx = P.x(32)
+        d.ellipse([dx - 14, y + 34, dx + 14, y + 62], fill=c)
+        P.text(64, y + 14, T(ind["label_en"], ind["label_ar"]), 28, INK, bold=True)
+        P.text(64, y + 56, f"{ind['shown']}   ({T('target', 'الهدف')} {ind['target']})", 22, GREY)
+        P.pill(18, y + 28, T(s_en, s_ar), 22, c, end=True)
         y += 108
     y += 16
 
@@ -250,49 +324,51 @@ def build(report, name, worst_img=None, best_img=None):
                 score = f"{q['pct']:.0f}%"
             else:
                 c, score = GREY, "—"
-            d.ellipse([PAD + 18, y, PAD + 62, y + 44], fill=NAVY)
-            draw_text(d, (PAD + 40, y + 22), str(q["n"]), font(24, bold=True), WHITE, anchor="mm")
-            draw_text(d, (PAD + 78, y + 2), q["q_en"], font(26, bold=True), INK)
-            draw_text(d, (W - PAD - 20, y + 40), q["q_ar"], font(26, ar=True, bold=True), INK, ar=True)
-            y += 84
-            pill(d, PAD + 78, y, f"{score}  ·  {q['duration']:.0f} s", font(22, bold=True), c)
+            cxq = P.x(40)
+            d.ellipse([cxq - 22, y, cxq + 22, y + 44], fill=NAVY)
+            draw_text(d, (cxq, y + 22), str(q["n"]), font(24, bold=True), WHITE, anchor="mm")
+            y = P.para(78, y + 4, T(q["q_en"], q["q_ar"]), 28, INK, inner - 110, bold=True) + 8
+            P.pill(78, y, f"{score}  ·  {q['duration']:.0f} {T('s', 'ث')}", 22, c)
             tag = None
             if R.get("best_q") == q["n"]:
-                tag = ("Best answer · أفضل إجابة", GREEN)
+                tag = (T("Best answer", "أفضل إجابة"), GREEN)
             elif R.get("worst_q") == q["n"]:
-                tag = ("Weakest answer · أضعف إجابة", RED)
+                tag = (T("Weakest answer", "أضعف إجابة"), RED)
             elif q["pct"] is None:
-                tag = ("Short answer · إجابة قصيرة", GREY)
+                tag = (T("Short answer", "إجابة قصيرة"), GREY)
             if tag:
-                pill(d, W - PAD - 20, y, tag[0], font(20, bold=True), tag[1], right=True)
+                P.pill(20, y, tag[0], 20, tag[1], end=True)
             y += 58
-            # indicator chips
-            x = PAD + 24
+            off = 24
+            fw = P.f(20)
             for ind in q["indicators"]:
-                col = STATUS[ind["status"]][0]
-                label = f"{ind['label_en']} {ind['shown']}"
-                fw = font(20)
-                wch = text_w(d, label, fw) + 46
-                if x + wch > W - PAD - 20:
-                    x = PAD + 24; y += 46
-                d.rounded_rectangle([x, y, x + wch, y + 36], radius=18, fill=LIGHT)
-                d.ellipse([x + 12, y + 11, x + 26, y + 25], fill=col)
-                draw_text(d, (x + 34, y + 7), label, fw, INK)
-                x += wch + 10
+                colr = STATUS[ind["status"]][0]
+                label = f"{T(ind['label_en'], ind['label_ar'])} {ind['shown']}"
+                wch = text_w(d, label, fw, AR) + 46
+                if off + wch > inner - 20:
+                    off = 24; y += 46
+                if AR:
+                    x1 = W - PAD - off; x0 = x1 - wch
+                    d.rounded_rectangle([x0, y, x1, y + 36], radius=18, fill=LIGHT)
+                    d.ellipse([x1 - 26, y + 11, x1 - 12, y + 25], fill=colr)
+                    P._ar_at(x1 - 34, y + 7, label, fw, INK, "ra")
+                else:
+                    x0 = PAD + off
+                    d.rounded_rectangle([x0, y, x0 + wch, y + 36], radius=18, fill=LIGHT)
+                    d.ellipse([x0 + 12, y + 11, x0 + 26, y + 25], fill=colr)
+                    draw_text(d, (x0 + 34, y + 7), label, fw, INK)
+                off += wch + 10
             y += 52
             if q.get("skipped"):
-                y = paragraph(d, PAD + 24, y, "Skipped: too short to judge.", font(22, bold=True), GREY, inner - 48)
-                y = paragraph(d, PAD + 24, y, "تم تخطّيه: أقصر من أن يُقيَّم.", font(22, ar=True, bold=True), GREY,
-                              inner - 48, ar=True)
+                y = P.para(24, y, T("Skipped: too short to judge.", "تم تخطّيه: أقصر من أن يُقيَّم."), 22, GREY,
+                           inner - 48, bold=True)
             elif q["focus"]:
                 f0 = q["focus"][0]
-                y = paragraph(d, PAD + 24, y, f"Focus: {f0['en']} ({f0['why_en']})", font(22, bold=True), RED, inner - 48)
-                y = paragraph(d, PAD + 24, y, f"ركّز على: {f0['ar']} ({f0['why_ar']})", font(22, ar=True, bold=True), RED,
-                              inner - 48, ar=True)
+                y = P.para(24, y, T(f"Focus: {f0['en']} ({f0['why_en']})", f"ركّز على: {f0['ar']} ({f0['why_ar']})"),
+                           22, RED, inner - 48, bold=True)
             else:
-                y = paragraph(d, PAD + 24, y, "No weak indicator in this answer.", font(22, bold=True), GREEN, inner - 48)
-                y = paragraph(d, PAD + 24, y, "لا يوجد مؤشر ضعيف في هذه الإجابة.", font(22, ar=True, bold=True), GREEN,
-                              inner - 48, ar=True)
+                y = P.para(24, y, T("No weak indicator in this answer.", "لا يوجد مؤشر ضعيف في هذه الإجابة."), 22, GREEN,
+                           inner - 48, bold=True)
             y += 14
             d.rounded_rectangle([PAD, top, W - PAD, y], radius=16, outline=(215, 221, 230), width=3)
             y += 18
@@ -304,12 +380,14 @@ def build(report, name, worst_img=None, best_img=None):
         tiles = []
         if worst_img is not None:
             iss = R["worst"]["issues"] or [("Lowest moment", "أضعف لحظة")]
-            tiles.append(annotate(worst_img, iss, RED, f"Weakest moment · {R['worst']['pct']:.0f}%",
-                                  f"أضعف لحظة · {R['worst']['pct']:.0f}%"))
+            tiles.append(annotate(worst_img, iss, RED, T(f"Weakest moment · {R['worst']['pct']:.0f}%",
+                                                         f"أضعف لحظة · {R['worst']['pct']:.0f}%"), lang))
         if best_img is not None:
             good = R["best"]["good"] or [("Best moment", "أفضل لحظة")]
-            tiles.append(annotate(best_img, good, GREEN, f"Best moment · {R['best']['pct']:.0f}%",
-                                  f"أفضل لحظة · {R['best']['pct']:.0f}%"))
+            tiles.append(annotate(best_img, good, GREEN, T(f"Best moment · {R['best']['pct']:.0f}%",
+                                                           f"أفضل لحظة · {R['best']['pct']:.0f}%"), lang))
+        if AR:
+            tiles = tiles[::-1]          # weakest on the right for a right-to-left reader
         tw = (inner - 24 * (len(tiles) - 1)) // len(tiles)
         th = 0
         for k, t in enumerate(tiles):
@@ -318,7 +396,7 @@ def build(report, name, worst_img=None, best_img=None):
             th = max(th, t.height)
         y += th + 30
 
-    # ---- timeline
+    # ---- timeline (time runs left to right in both languages, as in any chart)
     tl = R["timeline"]
     if len(tl) >= 2:
         y = section(y, "During the session", "خلال الجلسة")
@@ -334,13 +412,12 @@ def build(report, name, worst_img=None, best_img=None):
             if x0 < xq < x1:
                 for yy in range(int(y0), int(y1), 14):
                     d.line([xq, yy, xq, yy + 7], fill=GREY, width=2)
-                draw_text(d, (xq + 6, y0 + 4), f"Q{q['n']}", font(18, bold=True), GREY)
+                draw_text(d, (xq + 6, y0 + 4), T(f"Q{q['n']}", f"س{q['n']}"), font(18, ar=AR, bold=True), GREY)
         pts = [(x0 + (x1 - x0) * p["t"] / tmax, y1 - (y1 - y0) * p["pct"] / 100) for p in tl]
         d.line(pts, fill=BLUE, width=6, joint="curve")
-        for (px, py), p in zip(pts, tl):
+        for (px, py) in pts:
             d.ellipse([px - 6, py - 6, px + 6, py + 6], fill=BLUE)
-        wi, bi = R["worst"]["i"], R["best"]["i"]
-        for i, c in ((wi, RED), (bi, GREEN)):
+        for i, c in ((R["worst"]["i"], RED), (R["best"]["i"], GREEN)):
             px, py = pts[i]
             d.ellipse([px - 13, py - 13, px + 13, py + 13], outline=c, width=5)
         draw_text(d, (x0, y1 + 12), "0 s", font(18), GREY)
@@ -350,44 +427,39 @@ def build(report, name, worst_img=None, best_img=None):
     # ---- recommendations with their analysis
     y = section(y, "Recommendations and analysis", "التوصيات والتحليل")
     if not R["recommendations"]:
-        y = paragraph(d, PAD, y, "All measured indicators are in the good range. The score also depends on things these "
-                      "indicators do not measure (the voice as a whole, appearance, background, what you say), so keep "
-                      "practising with new questions.", font(26), INK, inner)
-        y = paragraph(d, PAD, y, "كل المؤشرات المقيسة في النطاق الجيد. تعتمد النتيجة أيضاً على أمور لا تقيسها هذه المؤشرات "
-                      "(الصوت ككل، المظهر، الخلفية، مضمون الكلام)، فاستمر في التدريب على أسئلة جديدة.",
-                      font(26, ar=True), INK, inner, ar=True)
+        y = P.para(0, y, T("All measured indicators are in the good range. The score also depends on things these "
+                           "indicators do not measure (the voice as a whole, appearance, background, what you say), so keep "
+                           "practising with new questions.",
+                           "كل المؤشرات المقيسة في النطاق الجيد. تعتمد النتيجة أيضاً على أمور لا تقيسها هذه المؤشرات "
+                           "(الصوت ككل، المظهر، الخلفية، مضمون الكلام)، فاستمر في التدريب على أسئلة جديدة."), 26, INK, inner)
     for k, rec in enumerate(R["recommendations"], 1):
         c = STATUS[rec["status"]][0]
         top = y
         y += 18
-        draw_text(d, (PAD + 70, y), rec["title_en"], font(30, bold=True), INK)
-        draw_text(d, (W - PAD - 24, y), rec["title_ar"], font(30, ar=True, bold=True), INK, ar=True)
+        P.text(70, y, T(rec["title_en"], rec["title_ar"]), 30, INK, bold=True)
         y += 52
-        y = paragraph(d, PAD + 70, y, "Analysis: " + rec["why_en"], font(23), GREY, inner - 100)
-        y = paragraph(d, PAD + 70, y, "التحليل: " + rec["why_ar"], font(23, ar=True), GREY, inner - 94, ar=True) + 6
+        y = P.para(70, y, T("Analysis: " + rec["why_en"], "التحليل: " + rec["why_ar"]), 23, GREY, inner - 100) + 6
         for h_en, h_ar in zip(rec["how_en"], rec["how_ar"]):
-            y = paragraph(d, PAD + 70, y, "• " + h_en, font(24), INK, inner - 100)
-            y = paragraph(d, PAD + 70, y, "• " + h_ar, font(24, ar=True), INK, inner - 94, ar=True)
+            y = P.para(70, y, "• " + T(h_en, h_ar), 24, INK, inner - 100)
         y += 14
         d.rounded_rectangle([PAD, top, W - PAD, y], radius=16, outline=(215, 221, 230), width=3)
-        d.ellipse([PAD + 14, top + 16, PAD + 54, top + 56], fill=c)
-        draw_text(d, (PAD + 34, top + 36), str(k), font(24, bold=True), WHITE, anchor="mm")
+        cxn = P.x(34)
+        d.ellipse([cxn - 20, top + 16, cxn + 20, top + 56], fill=c)
+        draw_text(d, (cxn, top + 36), str(k), font(24, bold=True), WHITE, anchor="mm")
         y += 18
 
     if R["strengths"]:
         y += 6
-        y = paragraph(d, PAD, y, "Strengths: " + ", ".join(s["en"] for s in R["strengths"]), font(26, bold=True), GREEN, inner)
-        y = paragraph(d, PAD, y, "نقاط القوة: " + "، ".join(s["ar"] for s in R["strengths"]),
-                      font(26, ar=True, bold=True), GREEN, inner, ar=True)
+        y = P.para(0, y, T("Strengths: " + ", ".join(s["en"] for s in R["strengths"]),
+                           "نقاط القوة: " + "، ".join(s["ar"] for s in R["strengths"])), 26, GREEN, inner, bold=True)
 
     # ---- footer
     y += 24
-    d.rectangle([0, y, W, y + 190], fill=LIGHT)
-    y = paragraph(d, PAD, y + 20, "Estimates of how strangers would rate a 15-second clip (ChaLearn First Impressions, "
-                  "English-speaking videos; not yet tested on Arabic). For practice only, not for hiring decisions.",
-                  font(20), GREY, inner)
-    y = paragraph(d, PAD, y, "تقديرات لانطباع مشاهدين غرباء عن مقطع مدته 15 ثانية (مقاطع باللغة الإنجليزية، ولم يُختبر النموذج "
-                  "على العربية بعد). للتدريب فقط وليست لقرارات التوظيف.", font(20, ar=True), GREY, inner, ar=True)
+    d.rectangle([0, y, W, y + 150], fill=LIGHT)
+    y = P.para(0, y + 20, T("Estimates of how strangers would rate a 15-second clip (ChaLearn First Impressions, "
+                            "English-speaking videos; not yet tested on Arabic). For practice only, not for hiring decisions.",
+                            "تقديرات لانطباع مشاهدين غرباء عن مقطع مدته 15 ثانية (مقاطع باللغة الإنجليزية، ولم يُختبر "
+                            "النموذج على العربية بعد). للتدريب فقط وليست لقرارات التوظيف."), 20, GREY, inner)
     return img.crop((0, 0, W, y + 30))
 
 

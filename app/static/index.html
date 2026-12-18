@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Interview Coach · مدرّب المقابلات</title>
-<meta name="description" content="Practise the first impression you make in a video interview and get a free report. تدرّب على الانطباع الأول في مقابلة الفيديو واحصل على تقرير مجاني.">
+<title>مدرّب المقابلات · Interview Coach</title>
+<meta name="description" content="تدرّب على الانطباع الأول في مقابلة الفيديو واحصل على تقرير مجاني. Practise the first impression you make in a video interview and get a free report.">
 <style>
 @font-face{font-family:"Tajawal";src:url(/static/fonts/Tajawal-Regular.ttf) format("truetype");font-weight:400}
 @font-face{font-family:"Tajawal";src:url(/static/fonts/Tajawal-Medium.ttf) format("truetype");font-weight:500}
@@ -83,37 +83,42 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .band{display:inline-block;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:800;color:#fff}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:14px;font-size:15px;display:none;z-index:60}
 @media (max-width:980px){main{grid-template-columns:1fr}.sheet{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.q .en,.q .ar{font-size:20px}}
+.lang{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px}
+.lang button{border:0;background:transparent;color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:7px 14px;border-radius:999px;cursor:pointer}
+.lang button.on{background:#fff;color:var(--navy)}
+[dir=rtl] .steps,[dir=rtl] .card,[dir=rtl] .hero{text-align:right}
+[dir=rtl] .rec{left:auto;right:28px}[dir=rtl] .exitfs{right:auto;left:28px}[dir=rtl] #micwarn{left:auto;right:28px}
+[dir=rtl] .close{right:auto;left:14px}
 </style>
+
 </head>
 <body>
 <header>
   <div class="logo">IC</div>
-  <div><h1>Interview Coach · <span class="ar">مدرّب المقابلات</span></h1>
-    <div class="sub">Practise the first impression you make in a video interview · تدرّب على انطباعك الأول في مقابلة الفيديو</div></div>
+  <div><h1 data-t="title"></h1><div class="sub" data-t="sub"></div></div>
   <div class="sp"></div>
-  <div class="status"><span class="dot" id="dot"></span><span id="status">Loading… · جارٍ التحميل</span></div>
+  <div class="lang"><button id="lang_ar" onclick="setLang('ar')">العربية</button><button id="lang_en" onclick="setLang('en')">English</button></div>
+  <div class="status"><span class="dot" id="dot"></span><span id="status"></span></div>
 </header>
 
 <main>
   <section class="card hero">
     <img src="/static/hero.jpg" alt="">
-    <h2>How do you come across in the first seconds?</h2>
-    <h2 class="ar">كيف تبدو في الثواني الأولى من المقابلة؟</h2>
-    <div class="hint" style="text-align:left">Answer one interview question in front of your camera. The model estimates how viewers would rate your first impression and shows what to improve.</div>
-    <div class="hint ar" style="text-align:right">أجب عن سؤال مقابلة أمام الكاميرا، ويقدّر النموذج انطباع المشاهدين عنك ويبيّن ما تحتاج إلى تحسينه.</div>
+    <h2 data-t="heroH"></h2>
+    <div class="hint" style="text-align:inherit" data-t="heroP"></div>
     <div class="steps">
-      <div><b>1</b><br>Enter your name and number<span class="ar">أدخل اسمك ورقمك</span></div>
-      <div><b>2</b><br>Answer 3 questions, 30 s each<span class="ar">أجب عن 3 أسئلة، 30 ثانية لكل سؤال</span></div>
-      <div><b>3</b><br>Get your report (picture or PDF)<span class="ar">احصل على تقريرك (صورة أو PDF)</span></div>
+      <div><b>1</b><br><span data-t="s1"></span></div>
+      <div><b>2</b><br><span data-t="s2"></span></div>
+      <div><b>3</b><br><span data-t="s3"></span></div>
     </div>
   </section>
 
   <aside class="card">
-    <h3><span>Start the test</span><span class="ar">ابدأ الاختبار</span></h3>
-    <label><span>Full name *</span><span class="ar">الاسم الكامل *</span></label>
-    <input type="text" id="name" autocomplete="name" placeholder="Ahmad Saleh · أحمد صالح">
-    <label><span>Phone (WhatsApp) *</span><span class="ar">رقم الهاتف (واتساب) *</span></label>
-    <div class="row">
+    <h3 data-t="startH"></h3>
+    <label data-t="nameL"></label>
+    <input type="text" id="name" autocomplete="name">
+    <label data-t="phoneL"></label>
+    <div class="row" dir="ltr">
       <select id="cc">
         <option value="970">+970 PS</option><option value="972">+972</option><option value="962">+962 JO</option>
         <option value="20">+20 EG</option><option value="966">+966 SA</option><option value="971">+971 AE</option>
@@ -123,60 +128,58 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
       <input type="tel" id="phone" autocomplete="tel" placeholder="059 123 4567">
     </div>
     <div class="consent"><input type="checkbox" id="consent"><span id="consentText"></span></div>
-    <button class="btn gold full" id="startBtn" disabled>▶ Start · ابدأ</button>
+    <button class="btn gold full" id="startBtn" disabled data-t="startB"></button>
     <div class="err" id="err"></div>
-    <div class="hint">Camera and microphone turn on only after you press Start. · لا تعمل الكاميرا والميكروفون إلا بعد الضغط على «ابدأ».</div>
-    <div class="hint" style="color:var(--navy)">The model learned from English-speaking videos: answering in English gives the most reliable estimate. · تعلّم النموذج من مقاطع باللغة الإنجليزية، لذلك الإجابة بالإنجليزية تعطي أدق تقدير.</div>
-    <div class="hint">Tip: sit facing a light, look at the camera, use a quiet room. · نصيحة: اجلس مقابل الضوء، وانظر إلى الكاميرا، واختر مكاناً هادئاً.</div>
+    <div class="hint" data-t="camOff"></div>
+    <div class="hint" style="color:var(--navy)" data-t="engNote"></div>
+    <div class="hint" data-t="tip"></div>
   </aside>
-  <div class="foot">Estimates how strangers would rate a short video (ChaLearn First Impressions). For practice only, not for hiring decisions. ·
-    <span class="ar">تقديرات لانطباع المشاهدين عن مقطع قصير، للتدريب فقط وليست لقرارات التوظيف.</span></div>
+  <div class="foot" data-t="foot"></div>
 </main>
 
-<div id="stage">
+<div id="stage" dir="auto">
   <video id="cam" autoplay muted playsinline></video>
-  <div class="rec" id="rec" style="display:none"><span class="recdot"></span><span id="timer">00:00</span>
-    <span title="Microphone · الميكروفون" style="display:flex;align-items:center;gap:6px;margin-left:6px">🎤<span style="width:70px;height:8px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden;display:inline-block"><i id="mic" style="display:block;height:100%;width:0;background:#4cd07d;transition:width .1s"></i></span></span></div>
-  <div id="micwarn" style="display:none;position:absolute;top:84px;left:28px;background:#d23c3c;color:#fff;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:700">The microphone hears nothing · الميكروفون لا يلتقط صوتاً</div>
-  <button class="exitfs" id="fsBtn">⤢ Full screen · ملء الشاشة</button>
-  <div class="q"><small>QUESTION · السؤال</small><div class="en" id="qen"></div><div class="ar" id="qar"></div>
+  <div class="rec" id="rec" style="display:none" dir="ltr"><span class="recdot"></span><span id="timer">00:00</span>
+    <span style="display:flex;align-items:center;gap:6px;margin-left:6px">🎤<span style="width:70px;height:8px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden;display:inline-block"><i id="mic" style="display:block;height:100%;width:0;background:#4cd07d;transition:width .1s"></i></span></span></div>
+  <div id="micwarn" style="display:none;position:absolute;top:84px;left:28px;background:#d23c3c;color:#fff;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:700" data-t="micWarn"></div>
+  <button class="exitfs" id="fsBtn" data-t="fs"></button>
+  <div class="q"><small data-t="qLabel"></small><div class="en" id="qtext"></div>
     <div style="height:6px;border-radius:6px;background:#e6ebf2;margin-top:10px;overflow:hidden"><i id="qbar" style="display:block;height:100%;width:100%;background:#c9a227;transition:width .25s linear"></i></div></div>
+  <div class="bottom">
+    <button class="btn ghost" id="nextBtn"></button>
+    <button class="btn red" id="finishBtn" disabled data-t="finishB"></button>
+    <button class="btn ghost" id="cancelBtn" data-t="cancelB"></button>
+  </div>
   <div class="qtimer" id="qtimer"></div>
   <div class="mintime" id="mintime"></div>
-  <div class="bottom">
-    <button class="btn ghost" id="nextBtn">Next question · السؤال التالي</button>
-    <button class="btn red" id="finishBtn" disabled>■ Finish · إنهاء</button>
-    <button class="btn ghost" id="cancelBtn">Cancel · إلغاء</button>
-  </div>
-  <div class="keys">Keyboard: <kbd>Space</kbd> next question (or wait: it moves on by itself after 30 s) · <kbd>Enter</kbd> finish · <kbd>Esc</kbd> cancel — so you do not need to look away from the camera.<br>
-    <span class="ar">لوحة المفاتيح: المسافة للسؤال التالي (أو انتظر: ينتقل وحده بعد 30 ثانية) · Enter للإنهاء · Esc للإلغاء — حتى لا تبعد نظرك عن الكاميرا.</span></div>
-  <div id="count"><div><span id="countN">3</span><small>Get ready · استعد</small></div></div>
+  <div class="keys" data-t="keys"></div>
+  <div id="count"><div><span id="countN">3</span><small data-t="ready"></small></div></div>
 </div>
 
 <div class="modal" id="busy"><div class="box">
-  <h3 style="justify-content:center;gap:10px">Analysing your answer · <span class="ar">نحلّل إجابتك</span></h3>
+  <h3 style="justify-content:center" data-t="busyH"></h3>
   <div class="pbar"><i id="prog"></i></div>
-  <div class="hint" id="busyTxt">This takes about a minute. · يستغرق ذلك حوالي دقيقة.</div>
+  <div class="hint" id="busyTxt"></div>
 </div></div>
 
 <div class="modal" id="report"><div class="sheet">
-  <button class="close" id="closeBtn" title="Close · إغلاق">✕</button>
+  <button class="close" id="closeBtn">✕</button>
   <div class="img"><img id="repImg" alt="report"></div>
   <div class="act">
-    <h2 style="margin:0;color:var(--navy);font-weight:800">Your report is ready <span class="ar" style="display:block;font-size:20px">تقريرك جاهز</span></h2>
+    <h2 style="margin:0;color:var(--navy);font-weight:800" data-t="repH"></h2>
     <div id="summary"></div>
-    <a class="btn navy" id="dlPng">⬇ Download picture · تنزيل صورة</a>
-    <a class="btn navy" id="dlPdf">⬇ Download PDF · تنزيل PDF</a>
+    <a class="btn navy" id="dlPng" data-t="dlPng"></a>
+    <a class="btn navy" id="dlPdf" data-t="dlPdf"></a>
     <div id="waBox" style="display:none;border-top:1px solid var(--line);padding-top:12px;margin-top:4px">
-      <div style="font-weight:800;color:var(--navy);margin-bottom:8px">Send on WhatsApp · إرسال عبر واتساب</div>
-      <div class="step"><b>1</b><span>Copy the report picture · انسخ صورة التقرير</span></div>
-      <button class="btn ghost full" id="copyBtn" style="margin-top:6px">⧉ Copy picture · نسخ الصورة</button>
-      <div class="step" style="margin-top:10px"><b>2</b><span>Open the chat; the message is ready · افتح المحادثة والرسالة جاهزة</span></div>
-      <button class="btn green full" id="waBtn" style="margin-top:6px">WhatsApp · واتساب</button>
-      <a id="waWeb" href="#" target="_blank" style="font-size:13px;text-align:center;display:block;margin-top:6px;color:var(--blue)">or WhatsApp Web · أو واتساب ويب</a>
-      <div class="step" style="margin-top:10px"><b>3</b><span>Press ⌘V in the chat to paste the picture, then send. · اضغط ⌘V للصق الصورة ثم أرسل.</span></div>
+      <div style="font-weight:800;color:var(--navy);margin-bottom:8px" data-t="waH"></div>
+      <div class="step"><b>1</b><span data-t="wa1"></span></div>
+      <button class="btn ghost full" id="copyBtn" style="margin-top:6px" data-t="copyB"></button>
+      <div class="step" style="margin-top:10px"><b>2</b><span data-t="wa2"></span></div>
+      <button class="btn green full" id="waBtn" style="margin-top:6px" data-t="waB"></button>
+      <a id="waWeb" href="#" target="_blank" style="font-size:13px;text-align:center;display:block;margin-top:6px;color:var(--blue)" data-t="waWeb"></a>
+      <div class="step" style="margin-top:10px"><b>3</b><span data-t="wa3"></span></div>
     </div>
-    <button class="btn gold" id="newBtn" style="margin-top:6px">✕ Close and start a new test · إغلاق واختبار جديد</button>
+    <button class="btn gold" id="newBtn" style="margin-top:6px" data-t="newB"></button>
     <div class="hint" id="saved" style="word-break:break-all"></div>
   </div>
 </div></div>
@@ -187,88 +190,126 @@ const $=id=>document.getElementById(id);
 const QUESTIONS=[["Tell me about yourself.","عرّف عن نفسك."],["Why do you want this job?","لماذا تريد هذه الوظيفة؟"],
  ["What is your greatest strength?","ما أبرز نقاط قوتك؟"],["Describe a problem you solved at work or university.","صف مشكلة حللتها في العمل أو الجامعة."],
  ["Where do you see yourself in five years?","أين ترى نفسك بعد خمس سنوات؟"]];
+const TX={
+ title:["Interview Coach","مدرّب المقابلات"],
+ sub:["Practise the first impression you make in a video interview","تدرّب على انطباعك الأول في مقابلة الفيديو"],
+ heroH:["How do you come across in the first seconds?","كيف تبدو في الثواني الأولى من المقابلة؟"],
+ heroP:["Answer three interview questions in front of your camera. The model estimates how viewers would rate your first impression and shows what to improve in each answer.",
+        "أجب عن ثلاثة أسئلة مقابلة أمام الكاميرا، ويقدّر النموذج انطباع المشاهدين عنك ويبيّن ما تحتاج إلى تحسينه في كل إجابة."],
+ s1:["Enter your name and number","أدخل اسمك ورقمك"], s2:["Answer 3 questions, 30 s each","أجب عن 3 أسئلة، 30 ثانية لكل سؤال"],
+ s3:["Get your report (picture or PDF)","احصل على تقريرك (صورة أو PDF)"],
+ startH:["Start the test","ابدأ الاختبار"], nameL:["Full name *","الاسم الكامل *"], phoneL:["Phone (WhatsApp) *","رقم الهاتف (واتساب) *"],
+ startB:["▶ Start","▶ ابدأ"], camOff:["Camera and microphone turn on only after you press Start.","لا تعمل الكاميرا والميكروفون إلا بعد الضغط على «ابدأ»."],
+ engNote:["The model learned from English-speaking videos: answering in English gives the most reliable estimate.","تعلّم النموذج من مقاطع باللغة الإنجليزية، لذلك الإجابة بالإنجليزية تعطي أدق تقدير."],
+ tip:["Tip: sit facing a light, look at the camera, use a quiet room.","نصيحة: اجلس مقابل الضوء، وانظر إلى الكاميرا، واختر مكاناً هادئاً."],
+ foot:["Estimates how strangers would rate a short video (ChaLearn First Impressions). For practice only, not for hiring decisions.","تقديرات لانطباع المشاهدين عن مقطع قصير (ChaLearn First Impressions)، للتدريب فقط وليست لقرارات التوظيف."],
+ consentPub:["I agree that my recording is analysed to prepare my report (it is deleted right after) and that my name and phone number are kept by the organiser.","أوافق على تحليل تسجيلي لإعداد تقريري (يُحذف التسجيل فوراً بعد ذلك)، وعلى احتفاظ الجهة المنظمة باسمي ورقم هاتفي."],
+ consentLoc:["I agree that my report and photos are saved on this computer and may be sent to my WhatsApp.","أوافق على حفظ تقريري وصوري على هذا الجهاز وإرسالها إلى رقم واتساب الخاص بي."],
+ micWarn:["The microphone hears nothing","الميكروفون لا يلتقط صوتاً"], fs:["⤢ Full screen","⤢ ملء الشاشة"], qLabel:["QUESTION","السؤال"],
+ finishB:["■ Finish","■ إنهاء"], cancelB:["Cancel","إلغاء"], nextB:["Next question","السؤال التالي"], lastB:["Finish","إنهاء"],
+ keys:["Keyboard: Space = next question (or wait: it moves on by itself after 30 s) · Enter = finish · Esc = cancel","لوحة المفاتيح: المسافة = السؤال التالي (أو انتظر: ينتقل وحده بعد 30 ثانية) · Enter = إنهاء · Esc = إلغاء"],
+ ready:["Get ready","استعد"], busyH:["Analysing your answers","نحلّل إجاباتك"], upload:["Uploading…","جارٍ الرفع…"],
+ minute:["This takes about a minute.","يستغرق ذلك حوالي دقيقة."], waiting:["Waiting for another test to finish…","بانتظار انتهاء اختبار آخر…"],
+ repH:["Your report is ready","تقريرك جاهز"], dlPng:["⬇ Download picture","⬇ تنزيل صورة"], dlPdf:["⬇ Download PDF","⬇ تنزيل PDF"],
+ waH:["Send on WhatsApp","إرسال عبر واتساب"], wa1:["Copy the report picture","انسخ صورة التقرير"], copyB:["⧉ Copy picture","⧉ نسخ الصورة"],
+ wa2:["Open the chat; the message is ready","افتح المحادثة والرسالة جاهزة"], waB:["WhatsApp","واتساب"], waWeb:["or WhatsApp Web","أو واتساب ويب"],
+ wa3:["Press ⌘V in the chat to paste the picture, then send.","اضغط ⌘V في المحادثة للصق الصورة ثم أرسل."],
+ newB:["✕ Close and start a new test","✕ إغلاق واختبار جديد"],
+ stReady:["Ready","جاهز"], stLoad:["Loading models…","جارٍ تحميل النماذج…"], stBusy:["Busy","مشغول"], stOff:["Offline","غير متصل"],
+ camErr:["Camera or microphone not allowed.","لم يُسمح بالكاميرا أو الميكروفون."], upErr:["Upload failed","فشل الرفع"],
+ keepGoing:["Keep going… {n} s","استمر… {n} ث"], qTimer:["Question {i}/{n} · {t}","السؤال {i} من {n} · {t}"],
+ noSpeech:["No answer was heard: speak your answer aloud and try again.","لم تُسمع إجابة: تحدّث بصوت مسموع وأعد الاختبار."],
+ impr:["Interview impression","انطباع المقابلة"], toImprove:["To improve","للتحسين"], byQ:["By question","حسب السؤال"],
+ skipped:["Skipped","تم تخطّيه"], noWeak:["No weak indicator","لا يوجد مؤشر ضعيف"], saved:["Saved in: ","حُفظ في: "],
+ copied:["Copied ✓ Paste it in the chat with ⌘V","تم النسخ ✓ الصقها في المحادثة بـ ⌘V"], copyFail:["Copy failed: ","فشل النسخ: "],
+ b75:["Strong first impression","انطباع أول قوي"], b50:["Above average","أعلى من المتوسط"], b25:["Below average","أقل من المتوسط"], b0:["Needs practice","يحتاج إلى تدريب"],
+};
+let LANG="ar";
+try{ const s=localStorage.getItem("ic_lang"); if(s==="en"||s==="ar") LANG=s; }catch(e){}
+const t=(k,v)=>{ let s=TX[k][LANG==="en"?0:1]; if(v) for(const a in v) s=s.replace("{"+a+"}",v[a]); return s; };
+function setLang(l){ LANG=l; try{localStorage.setItem("ic_lang",l);}catch(e){}
+  document.documentElement.lang=l; document.documentElement.dir = l==="ar"?"rtl":"ltr"; document.title=t("title");
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  $("lang_ar").className=l==="ar"?"on":""; $("lang_en").className=l==="en"?"on":"";
+  $("name").placeholder = l==="ar" ? "أحمد صالح" : "Ahmad Saleh";
+  $("consentText").textContent = t(ST.public?"consentPub":"consentLoc");
+  if(rec&&rec.state==="recording") showQ(); renderStatus(); }
+
 const MIN_S=20, Q_TIME=30, N_Q=3, MAX_S=N_Q*Q_TIME+5;
 let marks=[], qStart=0, order=[0,1,2], segs=[];
-function pickOrder(){ const rest=[1,2,3,4].sort(()=>Math.random()-.5); order=[0,...rest].slice(0,N_Q); }
-let ST={ready:false,public:false,whatsapp:false}, stream=null, rec=null, chunks=[], t0=0, tick=null, qi=0, cancelled=false, current=null;
+let ST={ready:false,public:false,whatsapp:false,queue:0}, stream=null, rec=null, chunks=[], t0=0, tick=null, qi=0, cancelled=false, current=null;
 const COL={good:"#2ea05a",ok:"#e6961e",work:"#d23c3c"};
-function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",4000);}
-function fmt(s){s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
-function bandOf(p){if(p>=75)return["Strong first impression · انطباع أول قوي",COL.good];if(p>=50)return["Above average · أعلى من المتوسط","#2e64b4"];
- if(p>=25)return["Below average · أقل من المتوسط",COL.ok];return["Needs practice · يحتاج إلى تدريب",COL.work];}
+function pickOrder(){ const rest=[1,2,3,4].sort(()=>Math.random()-.5); order=[0,...rest].slice(0,N_Q); }
 function curQ(){ return QUESTIONS[order[qi]]; }
-function showQ(){ const q=curQ(); $("qen").textContent=q[0]; $("qar").textContent=q[1];
-  $("nextBtn").textContent = qi<N_Q-1 ? "Next question · السؤال التالي" : "Finish · إنهاء"; }
+function showQ(){ $("qtext").textContent = curQ()[LANG==="en"?0:1]; $("nextBtn").textContent = qi<N_Q-1 ? t("nextB") : t("lastB"); }
+function toast(s){const e=$("toast");e.textContent=s;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",4000);}
+function fmt(s){s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function bandOf(p){ if(p>=75) return [t("b75"),COL.good]; if(p>=50) return [t("b50"),"#2e64b4"]; if(p>=25) return [t("b25"),COL.ok]; return [t("b0"),COL.work]; }
 function valid(){return $("name").value.trim().length>=2 && $("phone").value.replace(/\D/g,"").length>=7 && $("consent").checked;}
 function refreshStart(){$("startBtn").disabled=!(ST.ready&&valid());}
 ["name","phone","consent"].forEach(i=>$(i).addEventListener("input",refreshStart));
-
-async function status(){
-  try{ ST=await (await fetch("/api/status")).json(); }catch(e){ $("status").textContent="Offline · غير متصل"; setTimeout(status,2000); return; }
+function renderStatus(){
   $("dot").className="dot"+(ST.ready?" ready":"");
-  $("status").textContent=ST.ready?(ST.queue?`Busy (${ST.queue}) · مشغول`:"Ready · جاهز"):"Loading models · تحميل النماذج…";
-  $("consentText").innerHTML = ST.public
-   ? `I agree that my recording is analysed to prepare my report (it is deleted right after) and that my name and phone number are kept by the organiser.<br><span class="ar">أوافق على تحليل تسجيلي لإعداد تقريري (يُحذف التسجيل فوراً بعد ذلك)، وعلى احتفاظ الجهة المنظمة باسمي ورقم هاتفي.</span>`
-   : `I agree that my report and photos are saved on this computer and may be sent to my WhatsApp.<br><span class="ar">أوافق على حفظ تقريري وصوري على هذا الجهاز وإرسالها إلى رقم واتساب الخاص بي.</span>`;
+  $("status").textContent = ST.ready ? (ST.queue? `${t("stBusy")} (${ST.queue})` : t("stReady")) : t("stLoad");
+}
+async function status(){
+  try{ ST=await (await fetch("/api/status")).json(); }catch(e){ $("status").textContent=t("stOff"); setTimeout(status,2000); return; }
+  renderStatus(); $("consentText").textContent = t(ST.public?"consentPub":"consentLoc");
   refreshStart(); setTimeout(status, ST.ready?5000:1500);
 }
-
 async function enterFS(){ try{ if(!document.fullscreenElement) await $("stage").requestFullscreen(); }catch(e){} }
 $("fsBtn").onclick=enterFS;
 
-$("startBtn").onclick=async()=>{
-  $("err").textContent=""; if(!valid()) return;
-  $("stage").classList.add("show"); enterFS(); cancelled=false;
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:"user"},audio:{echoCancellation:true,noiseSuppression:true}});
-  }catch(e){ closeStage(); $("err").textContent="Camera or microphone not allowed. · لم يُسمح بالكاميرا أو الميكروفون."; return; }
-  $("cam").srcObject=stream; qi=0; pickOrder(); showQ(); startMeter(stream);
-  $("finishBtn").disabled=true; $("rec").style.display="none"; $("mintime").textContent=""; $("qtimer").textContent="";
-  for(let n=3;n>=1;n--){ $("countN").textContent=n; $("count").classList.add("show"); await new Promise(r=>setTimeout(r,1000)); if(cancelled) return; }
-  $("count").classList.remove("show");
-  const types=["video/mp4;codecs=avc1,mp4a","video/webm;codecs=vp8,opus","video/webm","video/mp4"];
-  const mime=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||"";
-  chunks=[]; rec=new MediaRecorder(stream, mime?{mimeType:mime,videoBitsPerSecond:2500000}:{});
-  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-  rec.onstop=()=>{ if(!cancelled) upload(new Blob(chunks,{type:rec.mimeType||"video/webm"})); };
-  rec.start(1000); t0=performance.now(); marks=[]; segs=[]; qStart=t0; $("rec").style.display="flex";
-  tick=setInterval(()=>{ const s=(performance.now()-t0)/1000; $("timer").textContent=fmt(s);
-    const left=Math.max(0,Q_TIME-(performance.now()-qStart)/1000);
-    $("qtimer").textContent=`Question ${qi+1}/${N_Q} · ${fmt(left)} · السؤال ${qi+1} من ${N_Q}`;
-    $("qbar").style.width=(left/Q_TIME*100)+"%"; $("qbar").style.background = left<6 ? "#d23c3c" : "#c9a227";
-    if(left<=0){ nextQ(true); return; }
-    if(s<MIN_S){ $("mintime").textContent=`Keep going… ${Math.ceil(MIN_S-s)} s · استمر… ${Math.ceil(MIN_S-s)} ث`; }
-    else { $("mintime").textContent=""; $("finishBtn").disabled=false; }
-    if(s>=MAX_S) finish(); },250);
-};
-let meterCtx=null, meterTimer=null, loudSeen=0, quietFor=0;
+let meterCtx=null, meterTimer=null, quietFor=0;
 function startMeter(st){
-  try{
-    meterCtx=new (window.AudioContext||window.webkitAudioContext)();
+  try{ meterCtx=new (window.AudioContext||window.webkitAudioContext)();
     const an=meterCtx.createAnalyser(); an.fftSize=1024; meterCtx.createMediaStreamSource(st).connect(an);
-    const buf=new Float32Array(an.fftSize); loudSeen=0; quietFor=0;
+    const buf=new Float32Array(an.fftSize); quietFor=0;
     meterTimer=setInterval(()=>{ an.getFloatTimeDomainData(buf); let s=0; for(const v of buf) s+=v*v;
-      const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-9); const f=Math.max(0,Math.min(1,(db+60)/45));
-      $("mic").style.width=(f*100)+"%"; if(db>-45) loudSeen++;
+      const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-9); $("mic").style.width=(Math.max(0,Math.min(1,(db+60)/45))*100)+"%";
       quietFor = db<-55 ? quietFor+0.1 : 0;
       $("micwarn").style.display = (rec&&rec.state==="recording"&&quietFor>5) ? "block" : "none"; },100);
   }catch(e){}
 }
 function stopMeter(){ clearInterval(meterTimer); if(meterCtx) meterCtx.close().catch(()=>{}); meterCtx=null; $("micwarn").style.display="none"; }
+
+$("startBtn").onclick=async()=>{
+  $("err").textContent=""; if(!valid()) return;
+  $("stage").classList.add("show"); enterFS(); cancelled=false;
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:"user"},audio:{echoCancellation:true,noiseSuppression:true}}); }
+  catch(e){ closeStage(); $("err").textContent=t("camErr"); return; }
+  $("cam").srcObject=stream; qi=0; pickOrder(); showQ(); startMeter(stream);
+  $("finishBtn").disabled=true; $("rec").style.display="none"; $("mintime").textContent=""; $("qtimer").textContent=""; $("qbar").style.width="100%";
+  for(let n=3;n>=1;n--){ $("countN").textContent=n; $("count").classList.add("show"); await new Promise(r=>setTimeout(r,1000)); if(cancelled) return; }
+  $("count").classList.remove("show");
+  const types=["video/mp4;codecs=avc1,mp4a","video/webm;codecs=vp8,opus","video/webm","video/mp4"];
+  const mime=types.find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x))||"";
+  chunks=[]; rec=new MediaRecorder(stream, mime?{mimeType:mime,videoBitsPerSecond:2500000}:{});
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  rec.onstop=()=>{ if(!cancelled) upload(new Blob(chunks,{type:rec.mimeType||"video/webm"})); };
+  rec.start(1000); t0=performance.now(); marks=[]; segs=[]; qStart=t0; $("rec").style.display="flex"; showQ();
+  tick=setInterval(()=>{ const s=(performance.now()-t0)/1000; $("timer").textContent=fmt(s);
+    const left=Math.max(0,Q_TIME-(performance.now()-qStart)/1000);
+    $("qtimer").textContent=t("qTimer",{i:qi+1,n:N_Q,t:fmt(left)});
+    $("qbar").style.width=(left/Q_TIME*100)+"%"; $("qbar").style.background = left<6 ? "#d23c3c" : "#c9a227";
+    if(s<MIN_S){ $("mintime").textContent=t("keepGoing",{n:Math.ceil(MIN_S-s)}); } else { $("mintime").textContent=""; $("finishBtn").disabled=false; }
+    if(left<=0){ nextQ(true); return; }
+    if(s>=MAX_S) finish(); },250);
+};
 function closeStage(){
-  clearInterval(tick); stopMeter(); if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; $("cam").srcObject=null;
+  clearInterval(tick); stopMeter(); if(stream) stream.getTracks().forEach(x=>x.stop()); stream=null; $("cam").srcObject=null;
   $("count").classList.remove("show"); $("stage").classList.remove("show");
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
-function closeSeg(){ const s=(performance.now()-t0)/1000, q=curQ();
-  segs.push({q_en:q[0], q_ar:q[1], start:(qStart-t0)/1000, end:s}); }
+function closeSeg(){ const s=(performance.now()-t0)/1000, q=curQ(); segs.push({q_en:q[0], q_ar:q[1], start:(qStart-t0)/1000, end:s}); }
 function finish(){ if(rec&&rec.state==="recording"){ closeSeg(); rec.stop(); } closeStage(); }
-$("finishBtn").onclick=finish;
 function nextQ(auto){ if(!rec||rec.state!=="recording") return; const s=(performance.now()-t0)/1000;
-  if(qi>=N_Q-1){ if(s>=MIN_S || auto) finish(); else toast(`Keep going ${Math.ceil(MIN_S-s)} s more · استمر ${Math.ceil(MIN_S-s)} ث`); return; }
-  closeSeg(); if(!auto) marks.push([Math.max(0,s-1.5), s+2.0]); else marks.push([s, s+2.0]);
+  if(qi>=N_Q-1){ if(s>=MIN_S || auto) finish(); else toast(t("keepGoing",{n:Math.ceil(MIN_S-s)})); return; }
+  closeSeg(); marks.push(auto ? [s, s+2.0] : [Math.max(0,s-1.5), s+2.0]);
   qi++; qStart=performance.now(); showQ(); }
+$("finishBtn").onclick=finish;
 $("nextBtn").onclick=()=>nextQ(false);
+$("cancelBtn").onclick=()=>{cancelled=true; if(rec&&rec.state==="recording") rec.stop(); closeStage();};
 document.addEventListener("keydown",e=>{
   if($("stage").classList.contains("show")){
     if(e.code==="Space"){ e.preventDefault(); nextQ(false); }
@@ -276,53 +317,53 @@ document.addEventListener("keydown",e=>{
     else if(e.key==="Escape"){ $("cancelBtn").click(); }
   } else if(e.key==="Escape" && $("report").classList.contains("show")){ closeReport(); }
 });
-$("cancelBtn").onclick=()=>{cancelled=true; if(rec&&rec.state==="recording") rec.stop(); closeStage();};
 
 async function upload(blob){
-  $("busy").classList.add("show"); $("prog").style.width="3%"; $("busyTxt").textContent="Uploading · جارٍ الرفع…";
+  $("busy").classList.add("show"); $("prog").style.width="3%"; $("busyTxt").textContent=t("upload");
   const fd=new FormData(); fd.append("video",blob,"answer"); fd.append("name",$("name").value.trim());
-  fd.append("phone",$("phone").value.trim()); fd.append("cc",$("cc").value); fd.append("consent",$("consent").checked?"1":"0"); fd.append("ignore",JSON.stringify(marks)); fd.append("segments",JSON.stringify(segs));
-  let r; try{ r=await (await fetch("/api/analyse",{method:"POST",body:fd})).json(); }catch(e){ r={ok:false,error:"Upload failed · فشل الرفع"}; }
+  fd.append("phone",$("phone").value.trim()); fd.append("cc",$("cc").value); fd.append("consent",$("consent").checked?"1":"0");
+  fd.append("ignore",JSON.stringify(marks)); fd.append("segments",JSON.stringify(segs)); fd.append("lang",LANG);
+  let r; try{ r=await (await fetch("/api/analyse",{method:"POST",body:fd})).json(); }catch(e){ r={ok:false,error:t("upErr")}; }
   if(!r.ok){ $("busy").classList.remove("show"); $("err").textContent=r.error; return; }
-  $("busyTxt").textContent="This takes about a minute. · يستغرق ذلك حوالي دقيقة.";
+  $("busyTxt").textContent=t("minute");
   const poll=async()=>{
     const j=await (await fetch("/api/job/"+r.job)).json();
     $("prog").style.width=Math.max(3,j.progress*100)+"%";
-    if(j.state==="queued") $("busyTxt").textContent="Waiting for another test to finish… · بانتظار انتهاء اختبار آخر…";
-    if(j.state==="analysing") $("busyTxt").textContent="This takes about a minute. · يستغرق ذلك حوالي دقيقة.";
+    $("busyTxt").textContent = j.state==="queued" ? t("waiting") : t("minute");
     if(j.state==="done"){ $("busy").classList.remove("show"); openReport(j.result); return; }
     if(j.state==="error"){ $("busy").classList.remove("show"); $("err").textContent=j.error; return; }
     setTimeout(poll,800);
   }; poll();
 }
 function openReport(out){
-  current=out; const R=out.report;
+  current=out; const R=out.report, en=LANG==="en";
   $("repImg").src=`/api/report/${out.id}.png`;
   $("dlPng").href=`/api/report/${out.id}.png?download=1`; $("dlPdf").href=`/api/report/${out.id}.pdf?download=1`;
   const [bt,bc]=bandOf(R.interview_pct);
-  const warn = R.no_speech ? `<div style="background:#fdecec;color:#d23c3c;border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px">No answer was heard: speak your answer aloud and try again.<br><span class="ar">لم تُسمع إجابة: تحدّث بصوت مسموع وأعد الاختبار.</span></div>` : "";
-  $("summary").innerHTML=warn+`<div style="display:flex;align-items:center;gap:14px"><div style="font-size:50px;font-weight:800;color:${bc}">${Math.round(R.interview_pct)}%</div>
-   <div><span class="band" style="background:${bc}">${bt}</span><div class="hint" style="text-align:left">Interview impression · انطباع المقابلة</div></div></div>`+
-   (R.recommendations.length?`<div style="font-weight:800;margin-top:6px;color:var(--navy)">To improve · للتحسين</div>`+R.recommendations.map((r,i)=>
-   `<div style="display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:6px 0;border-bottom:1px solid var(--line)"><span><b style="color:${COL[r.status]}">${i+1}.</b> ${r.title_en}</span><span class="ar">${r.title_ar}</span></div>`).join(""):"");
+  let h = R.no_speech ? `<div style="background:#fdecec;color:#d23c3c;border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px">${t("noSpeech")}</div>` : "";
+  h += `<div style="display:flex;align-items:center;gap:14px"><div style="font-size:50px;font-weight:800;color:${bc}">${Math.round(R.interview_pct)}%</div>
+   <div><span class="band" style="background:${bc}">${bt}</span><div class="hint" style="text-align:inherit">${t("impr")}</div></div></div>`;
   if((R.questions||[]).length>1){
-    $("summary").innerHTML += `<div style="font-weight:800;margin-top:10px;color:var(--navy)">By question · حسب السؤال</div>`+
-      R.questions.map(q=>{ const sc=q.pct===null?"—":Math.round(q.pct)+"%"; const col=q.pct===null?"#5a616d":(q.pct>=50?COL.good:(q.pct>=25?COL.ok:COL.work));
-        const fo=q.skipped?`<div style="font-size:13px;color:#5a616d">Skipped · تم تخطّيه</div>`:q.focus.length?`<div style="font-size:13px;color:${COL.work}">${q.focus[0].en} · <span class="ar">${q.focus[0].ar}</span></div>`:`<div style="font-size:13px;color:${COL.good}">No weak indicator · لا مؤشر ضعيف</div>`;
-        return `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px">
-          <span><b>Q${q.n}.</b> ${q.q_en}</span><b style="color:${col}">${sc}</b></div>${fo}</div>`; }).join("");
+    h += `<div style="font-weight:800;margin-top:6px;color:var(--navy)">${t("byQ")}</div>` + R.questions.map(q=>{
+      const sc=q.pct===null?"—":Math.round(q.pct)+"%"; const col=q.pct===null?"#5a616d":(q.pct>=50?COL.good:(q.pct>=25?COL.ok:COL.work));
+      const fo=q.skipped?`<div style="font-size:13px;color:#5a616d">${t("skipped")}</div>`:q.focus.length?`<div style="font-size:13px;color:${COL.work}">${en?q.focus[0].en:q.focus[0].ar}</div>`:`<div style="font-size:13px;color:${COL.good}">${t("noWeak")}</div>`;
+      return `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px">
+        <span><b>${q.n}.</b> ${en?q.q_en:q.q_ar}</span><b style="color:${col}">${sc}</b></div>${fo}</div>`; }).join("");
   }
+  if(R.recommendations.length) h += `<div style="font-weight:800;margin-top:6px;color:var(--navy)">${t("toImprove")}</div>` + R.recommendations.map((r,i)=>
+    `<div style="font-size:15px;padding:5px 0;border-bottom:1px solid var(--line)"><b style="color:${COL[r.status]}">${i+1}.</b> ${en?r.title_en:r.title_ar}</div>`).join("");
+  $("summary").innerHTML=h;
   $("waBox").style.display = (ST.whatsapp && out.links) ? "block" : "none";
   if(out.links) $("waWeb").href=out.links.web;
-  $("saved").textContent = out.saved ? "Saved in · حُفظ في: "+out.saved : "";
+  $("saved").textContent = out.saved ? t("saved")+out.saved : "";
   $("report").classList.add("show");
+  document.querySelector(".sheet .img").scrollTop=0;
 }
-$("copyBtn").onclick=async()=>{const r=await (await fetch(`/api/clipboard/${current.id}`,{method:"POST"})).json();
-  toast(r.ok?"Copied ✓ Paste it in the chat with ⌘V · تم النسخ، الصقها بـ ⌘V":"Copy failed: "+r.error);};
+$("copyBtn").onclick=async()=>{const r=await (await fetch(`/api/clipboard/${current.id}`,{method:"POST"})).json(); toast(r.ok?t("copied"):t("copyFail")+r.error);};
 $("waBtn").onclick=()=>window.open(current.links.wa_me,"_blank");
 function closeReport(){$("report").classList.remove("show");$("name").value="";$("phone").value="";$("consent").checked=false;refreshStart();window.scrollTo(0,0);}
 $("newBtn").onclick=closeReport; $("closeBtn").onclick=closeReport;
-status();
+setLang(LANG); status();
 </script>
 </body>
 </html>
