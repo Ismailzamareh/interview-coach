@@ -78,6 +78,11 @@ class Service:
         self.face_an = FaceAnalyser(fake=args.fake)
         self.run_lock = threading.Lock()         # one analysis at a time (MediaPipe and the scorer are shared)
         self.jobs, self.reports = {}, {}
+        import numpy as np
+        z = np.load(MODELS_PATH, allow_pickle=True)              # the stacking layer, shown while analysing
+        self.model_info = {"names": [str(n) for n in z["names"]],
+                           "weights": [float(w) for w in z["interview__stack_coef"]],
+                           "intercept": float(z["interview__stack_intercept"])}
 
     def _wait_ready(self):
         msg = self.res_q.get()
@@ -105,7 +110,17 @@ class Service:
         try:
             with self.run_lock:
                 job["state"] = "analysing"
-                rec = analyse_recording(path, self.face_an, self.letterbox, self.score_window,
+                count = [0]
+
+                def scored(window):                             # keeps the latest window for the animation
+                    res, pros = self.score_window(window)
+                    count[0] += 1
+                    r = res["interview"]
+                    job["live"] = {"n": count[0], "t": float(window["t"]), "parts": r["parts"],
+                                   "score": r["score"], "pct": r["percentile"]}
+                    return res, pros
+
+                rec = analyse_recording(path, self.face_an, self.letterbox, scored,
                                         progress=lambda f: job.__setitem__("progress", f),
                                         ignore=p.get("ignore", ()))
             if len(rec["updates"]) < 2:
@@ -195,6 +210,10 @@ def make_app(svc):
     def status():
         busy = sum(1 for j in svc.jobs.values() if j["state"] in ("queued", "analysing"))
         return jsonify(ready=svc.ready, public=svc.public, whatsapp=not svc.public, queue=busy)
+
+    @app.get("/api/model")
+    def model():
+        return jsonify(svc.model_info)
 
     @app.post("/api/analyse")
     def analyse():

@@ -1,0 +1,47 @@
+<!DOCTYPE html><html><body style="margin:0;background:#fff">
+<canvas id="c"></canvas>
+<script>
+const W=1120, H=440, S=3;
+const c=document.getElementById("c"); c.width=W*S; c.height=H*S; c.style.width=W+"px"; c.style.height=H+"px";
+const x=c.getContext("2d"); x.scale(S,S);
+// weights of the selected stacking model (notebook 07, official protocol, test 0.9264)
+const IN=[["Face crops","CLIP ViT-L/14",0.341,"#5fb4ff"],["Full frames","CLIP ViT-L/14",0.106,"#5fb4ff"],
+ ["Audio","WavLM",0.163,"#f2c661"],["Audio","eGeMAPS (88)",0.0,"#f2c661"],["Speech text","Whisper + mpnet",0.0,"#c79bff"],
+ ["All features","Ridge (all)",0.547,"#7fe0c8"]];
+const R=(a,b)=>a+Math.random()*(b-a);
+// background card
+let g=x.createRadialGradient(W*.55,H*.45,20,W*.55,H*.45,W*.7); g.addColorStop(0,"#16365a"); g.addColorStop(1,"#0b1622");
+x.fillStyle=g; x.beginPath(); x.roundRect(0,0,W,H,26); x.fill();
+const T=(s,X,Y,o={})=>{x.save();x.font=`${o.w||"bold"} ${o.s||22}px Arial`;x.fillStyle=o.c||"#eef4fb";x.textAlign=o.a||"center";x.textBaseline="middle";
+ if(o.glow){x.shadowColor=o.glow;x.shadowBlur=14;} x.fillText(s,X,Y);x.restore();};
+const node=(X,Y,r,col,dash)=>{x.save();const gg=x.createRadialGradient(X-r*.3,Y-r*.3,r*.1,X,Y,r);gg.addColorStop(0,"#3d78b8");gg.addColorStop(.7,"#173a62");gg.addColorStop(1,"#0f2742");
+ x.shadowColor=col;x.shadowBlur=dash?0:26;x.fillStyle=gg;x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.shadowBlur=0;x.lineWidth=2.5;x.strokeStyle=col;if(dash)x.setLineDash([6,6]);x.stroke();x.restore();};
+const IX=300, SX=700, SY=200, SR=80, OX=975, OR=58;
+const y=i=>48+i*58;
+const q=(a,cc,b,u)=>{const m=1-u;return{x:m*m*a.x+2*m*u*cc.x+u*u*b.x,y:m*m*a.y+2*m*u*cc.y+u*u*b.y};};
+// edges + particles
+IN.forEach((d,i)=>{const w=d[2],a={x:IX+26,y:y(i)},b={x:SX-SR,y:SY},cc={x:(IX+SX)/2,y:(y(i)+SY)/2};
+ x.save();x.beginPath();x.moveTo(a.x,a.y);x.quadraticCurveTo(cc.x,cc.y,b.x,b.y);x.strokeStyle=d[3];
+ if(w>0.005){x.globalAlpha=.35+.5*Math.min(1,w/.55);x.lineWidth=2+w*20;x.shadowColor=d[3];x.shadowBlur=12;}else{x.globalAlpha=.35;x.lineWidth=1.5;x.setLineDash([6,8]);}
+ x.stroke();x.restore();
+ if(w>0.005) for(let k=0;k<Math.round(4+w*22);k++){const p=q(a,cc,b,R(.05,.95));x.save();x.fillStyle=d[3];x.shadowColor=d[3];x.shadowBlur=10;x.globalAlpha=R(.5,1);x.beginPath();x.arc(p.x,p.y,R(1.5,2.5+w*4),0,7);x.fill();x.restore();}
+ const m=q(a,cc,b,.2); x.save();x.fillStyle="rgba(11,22,34,.85)";x.beginPath();x.roundRect(m.x-44,m.y-14,88,28,14);x.fill();x.restore();
+ T("w = "+w.toFixed(2),m.x,m.y+1,{s:18,c:w>0.005?d[3]:"#8a9db5"});
+});
+// temporal model (second experiment), dashed
+const ty=H-30; x.save();x.beginPath();x.moveTo(SX-10,ty-6);x.lineTo(SX-10,SY+SR-4);x.strokeStyle="#ff9d6b";x.setLineDash([6,6]);x.lineWidth=2;x.globalAlpha=.8;x.stroke();x.restore();
+T("+ temporal attention (16 moments), Table 1",SX-10,ty+12,{s:18,w:"normal",c:"#ffb48f"});
+// out edge
+x.save();x.strokeStyle="#f2c661";x.lineWidth=6;x.globalAlpha=.7;x.shadowColor="#f2c661";x.shadowBlur=16;x.beginPath();x.moveTo(SX+SR,SY);x.lineTo(OX-OR,SY);x.stroke();x.restore();
+for(let k=0;k<12;k++){const px=R(SX+SR,OX-OR);x.save();x.fillStyle="#f2c661";x.shadowColor="#f2c661";x.shadowBlur=10;x.beginPath();x.arc(px,SY,R(2,3.5),0,7);x.fill();x.restore();}
+// input nodes
+IN.forEach((d,i)=>{node(IX,y(i),24,d[3],d[2]<=0.005);T("ŷ"+String.fromCharCode(0x2081+i),IX,y(i)+1,{s:19});
+ T(d[0],IX-40,y(i)-10,{s:21,a:"right"});T(d[1]+" · Ridge",IX-40,y(i)+13,{s:16,w:"normal",a:"right",c:"#9fb4cc"});});
+T("frozen encoders → one Ridge per modality",160,y(5)+48,{s:16,w:"normal",c:"#9fb4cc"});
+// sum + out
+node(SX,SY,SR,"#7fb7ff");T("Σ",SX,SY-14,{s:46,w:"normal"});T("wᵢ ≥ 0",SX,SY+30,{s:19,c:"#cfe3ff"});
+T("non-negative linear stacker",SX,SY-SR-22,{s:20,c:"#cfe3ff"});
+node(OX,SY,OR,"#f2c661");T("score",OX,SY-8,{s:22,glow:"#f2c661"});T("0.9264",OX,SY+18,{s:19,c:"#f2c661"});
+T("1 − MAE, official test",OX,SY+OR+22,{s:16,w:"normal",c:"#f2c661"});
+T("ŷ = Σ wᵢ ŷᵢ + b",(SX+OX)/2+10,SY+132,{s:22,w:"normal",c:"#dfe9f5"});
+</script></body></html>

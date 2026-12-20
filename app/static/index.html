@@ -47,6 +47,29 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .hint{font-size:13px;color:var(--grey);margin-top:8px;text-align:center;line-height:1.5}
 .err{color:var(--work);font-size:14px;margin-top:8px;text-align:center;min-height:18px}
 .foot{grid-column:1/-1;text-align:center;font-size:13px;color:var(--grey)}
+/* ---------- animated hero ---------- */
+.heroMedia{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#dfe9f6}
+.heroMedia img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.live{position:absolute;top:12px;left:12px;background:rgba(11,22,34,.72);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;display:flex;gap:8px;align-items:center;backdrop-filter:blur(6px)}
+.live .recdot{width:9px;height:9px}
+.wave{display:flex;gap:2px;align-items:center;height:14px}.wave i{width:3px;border-radius:2px;background:#f2c661;height:4px;animation:wv 1s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}.wave i:nth-child(5){animation-delay:.6s}
+.wave.quiet i{animation:none;height:3px;opacity:.5}
+@keyframes wv{50%{height:14px}}
+.talk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;min-height:66px}
+.bub{background:var(--bg);border-radius:14px;padding:9px 13px;font-size:14px;line-height:1.5;opacity:0;transform:translateY(6px);transition:all .45s;color:var(--ink)}
+.bub.on{opacity:1;transform:none}
+.bub b{display:block;font-size:11.5px;color:var(--grey);letter-spacing:.2px}
+.bub.me{background:var(--navy);color:#fff}.bub.me b{color:#f2c661}
+.chips{position:absolute;bottom:12px;left:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;direction:ltr}
+[dir=rtl] .chip{direction:rtl}
+.chip{background:rgba(11,22,34,.75);color:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;display:flex;gap:7px;align-items:center;opacity:0;transform:scale(.9);transition:all .4s;backdrop-filter:blur(6px)}
+.chip.on{opacity:1;transform:none}.chip em{font-style:normal;color:#7fe0a0}
+/* ---------- neuron section ---------- */
+.brain{grid-column:1/-1;background:radial-gradient(ellipse at 50% 35%,#15355a 0%,#0b1622 72%);color:#e8f0fa;border-radius:var(--r);padding:22px 24px 16px;box-shadow:0 12px 34px rgba(11,22,34,.25)}
+.brain h3{margin:0;font-size:22px;font-weight:800;color:#fff;text-align:center}
+.brain .bsub{text-align:center;color:#9fb4cc;font-size:14px;margin-top:4px}
+#brainCv{width:100%;aspect-ratio:1200/440;display:block;margin-top:8px}
 /* ---------- focus stage (full screen) ---------- */
 #stage{position:fixed;inset:0;background:#0b1622;display:none;z-index:30}
 #stage.show{display:block}
@@ -73,6 +96,11 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .modal{position:fixed;inset:0;background:rgba(11,22,34,.65);display:none;align-items:center;justify-content:center;padding:24px;z-index:40;backdrop-filter:blur(4px)}
 .modal.show{display:flex}
 .box{background:#fff;border-radius:24px;padding:30px;width:min(520px,92vw);text-align:center}
+.nnbox{background:radial-gradient(ellipse at 50% 40%,#13304d 0%,#0b1622 70%);color:#e8f0fa;width:min(980px,95vw);padding:24px 26px 20px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.nnbox h3{color:#fff;justify-content:center}
+#nn{width:100%;aspect-ratio:980/470;display:block}
+.nnnote{font-size:14px;color:#9fb4cc;line-height:1.6;margin-top:4px}
+.nnbox .pbar{background:rgba(255,255,255,.1)}.nnbox .hint{color:#9fb4cc}
 .pbar{height:12px;border-radius:12px;background:#e6ebf2;overflow:hidden;margin:18px 0 8px}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--gold));transition:width .4s}
 .sheet{background:#fff;border-radius:24px;max-width:1200px;width:100%;height:92vh;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr);overflow:hidden}
 .sheet .img{overflow-y:auto;background:#e9eef5;padding:18px;min-height:0;height:100%;-webkit-overflow-scrolling:touch}
@@ -103,7 +131,12 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 
 <main>
   <section class="card hero">
-    <img src="/static/hero.jpg" alt="">
+    <div class="heroMedia" id="heroMedia">
+      <img src="/static/hero.jpg" alt="" id="heroImg">
+      <div class="live"><span class="recdot"></span><span data-t="liveL"></span><span class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="chips"><div class="chip" id="c1"></div><div class="chip" id="c2"></div><div class="chip" id="c3"></div></div>
+    </div>
+    <div class="talk"><div class="bub" id="bq"><b data-t="interviewer"></b><span></span></div><div class="bub me" id="ba"><b data-t="candidate"></b><span></span></div></div>
     <h2 data-t="heroH"></h2>
     <div class="hint" style="text-align:inherit" data-t="heroP"></div>
     <div class="steps">
@@ -125,7 +158,7 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
         <option value="974">+974 QA</option><option value="965">+965 KW</option><option value="90">+90 TR</option>
         <option value="1">+1</option><option value="44">+44 UK</option>
       </select>
-      <input type="tel" id="phone" autocomplete="tel" placeholder="059 123 4567">
+      <input type="tel" id="phone" autocomplete="tel" placeholder="0593001613">
     </div>
     <div class="consent"><input type="checkbox" id="consent"><span id="consentText"></span></div>
     <button class="btn gold full" id="startBtn" disabled data-t="startB"></button>
@@ -134,6 +167,11 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
     <div class="hint" style="color:var(--navy)" data-t="engNote"></div>
     <div class="hint" data-t="tip"></div>
   </aside>
+  <section class="brain">
+    <h3 data-t="brainH"></h3>
+    <div class="bsub" data-t="brainSub"></div>
+    <canvas id="brainCv"></canvas>
+  </section>
   <div class="foot" data-t="foot"></div>
 </main>
 
@@ -156,8 +194,10 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
   <div id="count"><div><span id="countN">3</span><small data-t="ready"></small></div></div>
 </div>
 
-<div class="modal" id="busy"><div class="box">
-  <h3 style="justify-content:center" data-t="busyH"></h3>
+<div class="modal" id="busy"><div class="box nnbox">
+  <h3 data-t="busyH"></h3>
+  <canvas id="nn"></canvas>
+  <div class="nnnote" data-t="nnNote"></div>
   <div class="pbar"><i id="prog"></i></div>
   <div class="hint" id="busyTxt"></div>
 </div></div>
@@ -223,6 +263,17 @@ const TX={
  impr:["Interview impression","انطباع المقابلة"], toImprove:["To improve","للتحسين"], byQ:["By question","حسب السؤال"],
  skipped:["Skipped","تم تخطّيه"], noWeak:["No weak indicator","لا يوجد مؤشر ضعيف"], saved:["Saved in: ","حُفظ في: "],
  copied:["Copied ✓ Paste it in the chat with ⌘V","تم النسخ ✓ الصقها في المحادثة بـ ⌘V"], copyFail:["Copy failed: ","فشل النسخ: "],
+ liveL:["Example · live analysis","مثال · تحليل مباشر"], interviewer:["INTERVIEWER","المحاور"], candidate:["YOU","أنت"],
+ brainH:["From a brain neuron to our model","من الخلية العصبية إلى نموذجنا"],
+ brainSub:["A neuron adds up the signals it receives and fires when they are strong enough. Our model does the same with five estimates and the weights it learned.",
+           "الخلية العصبية تجمع الإشارات التي تصلها وتطلق إشارة إذا كانت قوية بما يكفي. ونموذجنا يفعل الشيء نفسه مع خمسة تقديرات وأوزان تعلّمها."],
+ bDend:["Dendrites","التشعّبات"], bSoma:["Cell body","جسم الخلية"], bAxon:["Axon","المحور"], bTerm:["Axon terminals","النهايات العصبية"],
+ bBio:["Biological neuron","خلية عصبية حقيقية"], bArt:["Our model (real weights)","نموذجنا (الأوزان الحقيقية)"],
+ nnNote:["Every 15 seconds of your recording pass through five models. Each gives its own estimate, and the stacking layer adds them up with weights it learned from the training videos.",
+          "كل 15 ثانية من تسجيلك تمرّ على خمسة نماذج. كل نموذج يعطي تقديره، ثم تجمعها طبقة الدمج بأوزان تعلّمتها من مقاطع التدريب."],
+ nnWin:["Window {n} · seconds {a}–{b}","النافذة {n} · من الثانية {a} إلى {b}"], nnWait:["Reading your recording…","نقرأ تسجيلك…"],
+ nnBias:["constant","الثابت"], nnSum:["Weighted sum","المجموع الموزون"], nnOut:["Impression","الانطباع"],
+ nnPct:["better than {p}% of the videos","أعلى من {p}% من المقاطع"], nnLayer:["Stacking layer","طبقة الدمج"],
  b75:["Strong first impression","انطباع أول قوي"], b50:["Above average","أعلى من المتوسط"], b25:["Below average","أقل من المتوسط"], b0:["Needs practice","يحتاج إلى تدريب"],
 };
 let LANG="ar";
@@ -232,7 +283,7 @@ function setLang(l){ LANG=l; try{localStorage.setItem("ic_lang",l);}catch(e){}
   document.documentElement.lang=l; document.documentElement.dir = l==="ar"?"rtl":"ltr"; document.title=t("title");
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
   $("lang_ar").className=l==="ar"?"on":""; $("lang_en").className=l==="en"?"on":"";
-  $("name").placeholder = l==="ar" ? "أحمد صالح" : "Ahmad Saleh";
+  $("name").placeholder = l==="ar" ? "إسماعيل زماعره" : "Ismail Zamareh";
   $("consentText").textContent = t(ST.public?"consentPub":"consentLoc");
   if(rec&&rec.state==="recording") showQ(); renderStatus(); }
 
@@ -319,20 +370,242 @@ document.addEventListener("keydown",e=>{
   } else if(e.key==="Escape" && $("report").classList.contains("show")){ closeReport(); }
 });
 
+// ---------- home page: a short example interview over the hero picture
+const HERO=(()=>{
+  const TALK=[
+   [["Tell me about yourself.","عرّف عن نفسك."],["I'm a computer engineering graduate, and I enjoy building apps that solve real problems for people.","أنا خريج هندسة حاسوب، وأحب بناء تطبيقات تحل مشكلات حقيقية للناس."],
+    [["Eye contact","تواصل بصري"],["Natural smile","ابتسامة طبيعية"],["Clear voice","صوت واضح"]]],
+   [["What is your greatest strength?","ما أبرز نقاط قوتك؟"],["I stay calm under pressure and I explain things clearly to my team.","أبقى هادئاً تحت الضغط، وأشرح الأمور بوضوح لفريقي."],
+    [["Steady head","ثبات الرأس"],["Good light","إضاءة جيدة"],["Lively tone","نبرة حيوية"]]],
+   [["Why do you want this job?","لماذا تريد هذه الوظيفة؟"],["Because it lets me learn fast and work with people who care about quality.","لأنها تتيح لي التعلّم بسرعة والعمل مع أشخاص يهتمون بالجودة."],
+    [["Looks at camera","ينظر إلى الكاميرا"],["Smiles while speaking","يبتسم أثناء الكلام"],["Good pace","سرعة كلام مناسبة"]]]];
+  let k=0, timers=[];
+  const L=a=>a[LANG==="en"?0:1], wait=ms=>new Promise(r=>timers.push(setTimeout(r,ms)));
+  async function loop(){
+    for(;;){
+      const [q,a,ch]=TALK[k%TALK.length]; k++;
+      const bq=$("bq"), ba=$("ba"), w=$("wave");
+      ["c1","c2","c3"].forEach(id=>$(id).classList.remove("on"));
+      bq.classList.remove("on"); ba.classList.remove("on"); await wait(500);
+      bq.querySelector("span").textContent=L(q); bq.classList.add("on"); await wait(1400);
+      const words=L(a).split(" "); const sp=ba.querySelector("span"); sp.textContent=""; ba.classList.add("on"); w.classList.remove("quiet");
+      for(let i=0;i<words.length;i++){ sp.textContent=words.slice(0,i+1).join(" "); await wait(230);
+        const c=Math.floor(i/words.length*3.2); for(let j=0;j<=Math.min(2,c-1);j++){ const el=$("c"+(j+1));
+          if(!el.classList.contains("on")){ el.innerHTML=L(ch[j])+" <em>✓</em>"; el.classList.add("on"); } } }
+      ["c1","c2","c3"].forEach((id,j)=>{ const el=$(id); el.innerHTML=L(ch[j])+" <em>✓</em>"; el.classList.add("on"); });
+      w.classList.add("quiet"); await wait(2600);
+    }
+  }
+  return {start(){ loop(); }};
+})();
+
+// ---------- "from a brain neuron to our model": drawn here, loops forever
+const BRAIN=(()=>{
+  const W=1200, H=440; let cv,ctx,bg,raf,model=null,t0=0,T=0,dpr=1;
+  const AR=()=>LANG!=="en";
+  let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const SOMA={x:190,y:210}, AX=[{x:230,y:212},{x:300,y:185},{x:380,y:235},{x:455,y:200},{x:520,y:215}];
+  let dend=[], term=[], axPts=[];
+  function grow(x,y,ang,len,w,depth,list){
+    const x2=x+Math.cos(ang)*len, y2=y+Math.sin(ang)*len, cx=(x+x2)/2+(rnd()-.5)*len*.5, cy=(y+y2)/2+(rnd()-.5)*len*.5;
+    list.push({x,y,cx,cy,x2,y2,w,depth});
+    if(depth<=0||len<6) return;
+    const n=rnd()<.7?2:3; for(let i=0;i<n;i++) grow(x2,y2,ang+(rnd()-.5)*1.1,len*(.62+rnd()*.15),w*.68,depth-1,list);
+  }
+  function bez(p,u){ const m=1-u; return {x:m*m*p.x+2*m*u*p.cx+u*u*p.x2, y:m*m*p.y+2*m*u*p.cy+u*u*p.y2}; }
+  function build(){
+    seed=7; dend=[]; term=[];
+    for(let i=0;i<9;i++){ const a=Math.PI*(0.62+i*0.19)+(rnd()-.5)*.2; grow(SOMA.x+Math.cos(a)*22,SOMA.y+Math.sin(a)*22,a,48+rnd()*20,4.2,4,dend); }
+    const end=AX[AX.length-1]; for(let i=0;i<5;i++) grow(end.x,end.y,(-0.7+i*0.35)+(rnd()-.5)*.2,26+rnd()*10,2.4,2,term);
+    axPts=[]; for(let i=0;i<AX.length-1;i++){ const a=AX[i],b=AX[i+1]; for(let u=0;u<1;u+=.02){ // smooth catmull
+        const p0=AX[Math.max(0,i-1)],p3=AX[Math.min(AX.length-1,i+2)], u2=u*u,u3=u2*u;
+        axPts.push({x:.5*((2*a.x)+(-p0.x+b.x)*u+(2*p0.x-5*a.x+4*b.x-p3.x)*u2+(-p0.x+3*a.x-3*b.x+p3.x)*u3),
+                    y:.5*((2*a.y)+(-p0.y+b.y)*u+(2*p0.y-5*a.y+4*b.y-p3.y)*u2+(-p0.y+3*a.y-3*b.y+p3.y)*u3)}); } }
+    axPts.push(end);
+    // static layer: the neuron itself
+    bg=document.createElement("canvas"); bg.width=W*dpr; bg.height=H*dpr; const g=bg.getContext("2d"); g.scale(dpr,dpr);
+    g.lineCap="round"; g.shadowColor="#58c8ff";
+    for(const d of dend.concat(term)){ g.shadowBlur=10; g.strokeStyle=`rgba(120,210,255,${.35+.12*d.depth})`; g.lineWidth=d.w;
+      g.beginPath(); g.moveTo(d.x,d.y); g.quadraticCurveTo(d.cx,d.cy,d.x2,d.y2); g.stroke(); }
+    // axon with myelin
+    g.shadowBlur=14; g.strokeStyle="rgba(120,210,255,.55)"; g.lineWidth=3; g.beginPath(); axPts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)); g.stroke();
+    for(let i=6;i<axPts.length-8;i+=11){ const p=axPts[i], q=axPts[i+6], a=Math.atan2(q.y-p.y,q.x-p.x);
+      g.save(); g.translate((p.x+q.x)/2,(p.y+q.y)/2); g.rotate(a); g.fillStyle="rgba(90,170,230,.45)"; g.shadowBlur=12;
+      g.beginPath(); g.roundRect(-15,-7,30,14,7); g.fill(); g.restore(); }
+    // terminal buttons
+    for(const d of term) if(d.depth===0){ g.fillStyle="#ffd77a"; g.shadowColor="#ffd77a"; g.shadowBlur=12; g.beginPath(); g.arc(d.x2,d.y2,2.6,0,7); g.fill(); }
+  }
+  function setup(){ cv=$("brainCv"); dpr=Math.min(2,window.devicePixelRatio||1); cv.width=W*dpr; cv.height=H*dpr; ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); build(); }
+  function txt(s,x,y,o={}){ ctx.save(); ctx.font=`${o.w||600} ${o.s||15}px Tajawal, Arial`; ctx.fillStyle=o.c||"#e8f0fa"; ctx.textAlign=o.a||"center";
+    ctx.textBaseline="middle"; ctx.direction=o.dir||(AR()?"rtl":"ltr"); if(o.glow){ctx.shadowColor=o.glow;ctx.shadowBlur=12;} ctx.fillText(s,x,y); ctx.restore(); }
+  function pill(s,x,y,o={}){ ctx.save(); ctx.font=`${o.w||600} ${o.s||14}px Tajawal, Arial`; const w=ctx.measureText(s).width+18;
+    ctx.fillStyle="rgba(11,22,34,.82)"; ctx.beginPath(); ctx.roundRect(x-w/2,y-12,w,24,12); ctx.fill(); ctx.restore(); txt(s,x,y+1,o); }
+  function dot(x,y,r,c,a=1){ ctx.save(); ctx.globalAlpha=a; ctx.fillStyle=c; ctx.shadowColor=c; ctx.shadowBlur=14; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); ctx.restore(); }
+  // artificial side (our stacking layer)
+  const AX0=770, SUMX=990, OUTX=1128, CY=215, NAMES={face:["Face","الوجه"],scene:["Scene","المشهد"],voice:["Voice","الصوت العميق"],prosody:["Tone","نبرة الصوت"],all:["All","الكل معاً"]};
+  const COL={face:"#5fb4ff",scene:"#5fb4ff",voice:"#f2c661",prosody:"#f2c661",all:"#7fe0c8"};
+  const iy=i=>95+i*60;
+  function q2(a,c,b,u){ const m=1-u; return {x:m*m*a.x+2*m*u*c.x+u*u*b.x, y:m*m*a.y+2*m*u*c.y+u*u*b.y}; }
+  function frame(ts){
+    raf=requestAnimationFrame(frame); const dt=Math.min(.05,(ts-(t0||ts))/1000); t0=ts; T=(T+dt)%9;
+    ctx.clearRect(0,0,W,H);
+    // phase: 0-2.2 dendrite inputs, 2.2-2.8 soma fires, 2.8-4.6 axon, 4.6-5.2 terminals, 5.2-7.2 artificial, 7.2-9 rest
+    ctx.drawImage(bg,0,0,W,H);
+    // incoming signals along dendrites
+    if(T<2.4) for(let i=0;i<dend.length;i+=3){ const d=dend[i], u=1-((T*0.9+i*0.037)%1); const p=bez(d,u); dot(p.x,p.y,2.2,"#bff0ff",.9); }
+    const fire=T>2.2&&T<3.2 ? 1-Math.abs(T-2.7)/0.5 : 0;
+    // soma
+    ctx.save(); const sg=ctx.createRadialGradient(SOMA.x-6,SOMA.y-6,2,SOMA.x,SOMA.y,26); sg.addColorStop(0,"#ffe6a8"); sg.addColorStop(.5,"#e39b3c"); sg.addColorStop(1,"#7a4a1a");
+    ctx.shadowColor="#ffb84d"; ctx.shadowBlur=18+40*Math.max(0,fire); ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(SOMA.x,SOMA.y,22+3*Math.max(0,fire),0,7); ctx.fill(); ctx.restore();
+    // action potential along axon
+    if(T>2.7&&T<4.7){ const u=(T-2.7)/2, i=Math.min(axPts.length-1,Math.floor(u*axPts.length)); const p=axPts[i];
+      for(let k=0;k<6;k++){ const pp=axPts[Math.max(0,i-k*3)]; dot(pp.x,pp.y,5-k*.7,"#fff3c4",1-k*.15); } }
+    if(T>4.6&&T<5.6){ const a=1-Math.abs(T-5.1)/.5; for(const d of term) if(d.depth===0) dot(d.x2,d.y2,4.5,"#ffd77a",a); }
+    // labels (bio)
+    const lab=(k,x,y)=>pill(t(k),x,y,{s:14,w:600,c:"#9fd8ff"});
+    lab("bDend",95,62); lab("bSoma",SOMA.x,SOMA.y+44); lab("bAxon",380,272); lab("bTerm",560,118);
+    txt(t("bBio"),320,H-26,{s:17,w:800,c:"#ffffff"});
+    // artificial
+    if(model){
+      const names=model.names, act=T>5.6&&T<7.6 ? (T-5.6)/2 : -1;
+      names.forEach((n,i)=>{ const w=model.weights[i], a={x:AX0+22,y:iy(i)}, b={x:SUMX-46,y:CY}, c={x:(AX0+SUMX)/2,y:(iy(i)+CY)/2};
+        ctx.save(); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.quadraticCurveTo(c.x,c.y,b.x,b.y); ctx.strokeStyle=COL[n];
+        if(w>0.005){ ctx.globalAlpha=.3+.5*Math.min(1,w/.55); ctx.lineWidth=1.5+w*12; ctx.shadowColor=COL[n]; ctx.shadowBlur=10; } else { ctx.globalAlpha=.3; ctx.setLineDash([4,6]); ctx.lineWidth=1.2; }
+        ctx.stroke(); ctx.restore();
+        if(act>=0&&w>0.005) for(let k=0;k<3;k++){ const u=Math.min(1,act*1.6-k*.12); if(u>0&&u<1){ const p=q2(a,c,b,u); dot(p.x,p.y,2+w*3,COL[n]); } }
+        const lit=act>=0&&act<.3 ? 1 : 0;
+        ctx.save(); ctx.fillStyle="#173a62"; ctx.shadowColor=COL[n]; ctx.shadowBlur=10+20*lit; ctx.beginPath(); ctx.arc(AX0,iy(i),20,0,7); ctx.fill();
+        ctx.lineWidth=2; ctx.strokeStyle=COL[n]; if(w<=0.005) ctx.setLineDash([4,4]); ctx.stroke(); ctx.restore();
+        txt(NAMES[n][AR()?1:0], AX0-30, iy(i)+1, {s:14,w:700,c:"#ffffff",a:"right"});
+        const m=q2(a,c,b,.3); pill("×"+w.toFixed(2), m.x, m.y, {s:13,w:700,c:w>0.005?COL[n]:"#8a9db5",dir:"ltr"});
+      });
+      const sf=act>.55&&act<1 ? 1 : 0;
+      ctx.save(); const gg=ctx.createRadialGradient(SUMX-12,CY-12,4,SUMX,CY,46); gg.addColorStop(0,"#3d78b8"); gg.addColorStop(1,"#0f2742");
+      ctx.fillStyle=gg; ctx.shadowColor="#7fb7ff"; ctx.shadowBlur=18+30*sf; ctx.beginPath(); ctx.arc(SUMX,CY,46,0,7); ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle="#7fb7ff"; ctx.stroke(); ctx.restore();
+      txt("Σ",SUMX,CY-2,{s:34,w:400,dir:"ltr"}); txt(t("nnLayer"),SUMX,CY+66,{s:13,w:600,c:"#9fb4cc"});
+      ctx.save(); ctx.strokeStyle="#f2c661"; ctx.lineWidth=4; ctx.globalAlpha=.6; ctx.beginPath(); ctx.moveTo(SUMX+46,CY); ctx.lineTo(OUTX-32,CY); ctx.stroke(); ctx.restore();
+      if(act>.75&&act<1){ dot(SUMX+46+(act-.75)/.25*(OUTX-32-SUMX-46),CY,4,"#f2c661"); }
+      const of=T>7.4&&T<8.8 ? 1 : 0;
+      ctx.save(); ctx.fillStyle="#173a62"; ctx.shadowColor="#f2c661"; ctx.shadowBlur=14+30*of; ctx.beginPath(); ctx.arc(OUTX,CY,32,0,7); ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle="#f2c661"; ctx.stroke(); ctx.restore();
+      txt("ŷ",OUTX,CY+1,{s:24,w:700,dir:"ltr",glow:of?"#f2c661":null}); txt(t("nnOut"),OUTX,CY+52,{s:13,w:700,c:"#f2c661"});
+      txt("ŷ = Σ wᵢ·xᵢ + b", SUMX+40, H-62, {s:15,w:500,c:"#b9cde3",dir:"ltr"});
+    }
+    txt(t("bArt"),950,H-26,{s:17,w:800,c:"#ffffff"});
+  }
+  return { async start(){ setup(); try{ model=await (await fetch("/api/model")).json(); }catch(e){}
+      cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); } };
+})();
+
+// ---------- the model, drawn while the recording is analysed (real weights from /api/model, real values per window)
+const NN=(()=>{
+  const W=980, H=470;
+  const LBL={face:[["Face","الوجه"],"CLIP"], scene:[["Scene","المشهد"],"CLIP"], voice:[["Voice","الصوت العميق"],"WavLM"],
+             prosody:[["Tone of voice","نبرة الصوت"],"eGeMAPS"], all:[["All together","الكل معاً"],"Ridge"]};
+  const COL={face:"#5fb4ff", scene:"#5fb4ff", voice:"#f2c661", prosody:"#f2c661", all:"#7fe0c8"};
+  let cv, ctx, dpr=1, raf=0, model=null, live=null, shown=null, flash=0, parts=[], t0=0;
+  const AR=()=>LANG!=="en", L=(o)=>o[AR()?1:0];
+  const X=x=>AR()? W-x : x;
+  const IN_X=210, SUM={x:575,y:225,r:66}, OUT={x:820,y:225,r:52};
+  const inY=i=>62+i*82;
+  function edge(i){ const a={x:X(IN_X+30),y:inY(i)}, b={x:X(SUM.x-SUM.r),y:SUM.y}; return {a,b,c:{x:X((IN_X+SUM.x)/2),y:(inY(i)+SUM.y)/2}}; }
+  const q=(e,u)=>{ const m=1-u; return {x:m*m*e.a.x+2*m*u*e.c.x+u*u*e.b.x, y:m*m*e.a.y+2*m*u*e.c.y+u*u*e.b.y}; };
+  const f2=v=>(v<0?"−":"")+Math.abs(v).toFixed(2);
+  function setup(){
+    cv=$("nn"); dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=W*dpr; cv.height=H*dpr; ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function txt(s,x,y,o={}){
+    ctx.save(); ctx.font=`${o.w||600} ${o.s||16}px Tajawal, Arial`; ctx.fillStyle=o.c||"#e8f0fa";
+    ctx.textAlign=o.a||"center"; ctx.textBaseline=o.b||"middle"; ctx.direction=o.dir||(AR()?"rtl":"ltr");
+    if(o.glow){ ctx.shadowColor=o.glow; ctx.shadowBlur=12; } ctx.fillText(s,x,y); ctx.restore();
+  }
+  function node(x,y,r,col,glow){
+    ctx.save(); const g=ctx.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);
+    g.addColorStop(0,"#3d78b8"); g.addColorStop(.7,"#173a62"); g.addColorStop(1,"#0f2742");
+    ctx.shadowColor=col; ctx.shadowBlur=18+28*glow; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+    ctx.shadowBlur=0; ctx.lineWidth=2; ctx.strokeStyle=col; ctx.globalAlpha=.55+.45*glow; ctx.stroke(); ctx.restore();
+  }
+  function frame(ts){
+    raf=requestAnimationFrame(frame); if(!model) return;
+    const dt=Math.min(.05,(ts-(t0||ts))/1000); t0=ts; flash=Math.max(0,flash-dt*1.2);
+    // ease the shown numbers toward the latest window
+    if(live){ if(!shown) shown=JSON.parse(JSON.stringify(live));
+      for(const n of model.names) shown.parts[n]+= (live.parts[n]-shown.parts[n])*Math.min(1,dt*4);
+      shown.score+=(live.score-shown.score)*Math.min(1,dt*4); shown.pct+=(live.pct-shown.pct)*Math.min(1,dt*4); }
+    ctx.clearRect(0,0,W,H);
+    const ws=model.weights, names=model.names;
+    // edges input -> sum
+    names.forEach((n,i)=>{ const e=edge(i), w=ws[i];
+      ctx.save(); ctx.beginPath(); ctx.moveTo(e.a.x,e.a.y); ctx.quadraticCurveTo(e.c.x,e.c.y,e.b.x,e.b.y);
+      ctx.strokeStyle=COL[n]; ctx.globalAlpha=w>0.005? .25+.5*Math.min(1,w/0.6) : .15; ctx.lineWidth=w>0.005? 1.5+w*14 : 1.2;
+      if(w<=0.005) ctx.setLineDash([5,7]); ctx.shadowColor=COL[n]; ctx.shadowBlur=w>0.005?10:0; ctx.stroke(); ctx.restore();
+      const m=q(e,.42); txt("× "+w.toFixed(2), m.x, m.y-16, {s:15,w:700,c:w>0.005?COL[n]:"#6d819a",dir:"ltr"});
+    });
+    // edge sum -> out
+    const sa={x:X(SUM.x+SUM.r),y:SUM.y}, ob={x:X(OUT.x-OUT.r),y:OUT.y};
+    ctx.save(); ctx.strokeStyle="#f2c661"; ctx.lineWidth=5; ctx.globalAlpha=.6; ctx.shadowColor="#f2c661"; ctx.shadowBlur=14;
+    ctx.beginPath(); ctx.moveTo(sa.x,sa.y); ctx.lineTo(ob.x,ob.y); ctx.stroke(); ctx.restore();
+    // particles
+    for(const p of parts){ p.u+=dt*p.v; if(p.u>1){ p.u-=1; } }
+    for(const p of parts){ let pt;
+      if(p.e<0) pt={x:sa.x+(ob.x-sa.x)*p.u, y:sa.y}; else pt=q(edge(p.e),p.u);
+      ctx.save(); ctx.fillStyle=p.c; ctx.shadowColor=p.c; ctx.shadowBlur=10; ctx.globalAlpha=.9*Math.sin(Math.PI*p.u);
+      ctx.beginPath(); ctx.arc(pt.x,pt.y,p.r,0,7); ctx.fill(); ctx.restore(); }
+    // input nodes + labels
+    names.forEach((n,i)=>{ const x=X(IN_X), y=inY(i); node(x,y,30,COL[n],flash);
+      txt(shown? shown.parts[n].toFixed(2):"…", x, y+1, {s:17,w:800,dir:"ltr"});
+      const lx=X(IN_X-44), al=AR()?"left":"right";
+      txt(L(LBL[n][0]), lx, y-9, {s:17,w:700,a:al,c:"#ffffff"});
+      txt(LBL[n][1], lx, y+13, {s:13,w:500,a:al,c:"#8ea6c2",dir:"ltr"});
+    });
+    // sum node
+    node(X(SUM.x),SUM.y,SUM.r,"#7fb7ff",flash*.8);
+    txt("Σ", X(SUM.x), SUM.y-16, {s:34,w:400,dir:"ltr"});
+    const ws_sum = shown? shown.score : null;
+    txt(ws_sum!==null? ws_sum.toFixed(3):"…", X(SUM.x), SUM.y+22, {s:18,w:700,dir:"ltr",c:"#cfe3ff"});
+    txt(t("nnLayer"), X(SUM.x), SUM.y+SUM.r+22, {s:15,w:600,c:"#9fb4cc"});
+    txt(t("nnBias")+"  \u2066"+f2(model.intercept)+"\u2069", X(SUM.x), SUM.y-SUM.r-20, {s:15,w:600,c:"#9fb4cc"});
+    // output
+    node(X(OUT.x),OUT.y,OUT.r,"#f2c661",flash);
+    txt(shown? Math.round(shown.pct)+"%":"…", X(OUT.x), OUT.y+1, {s:24,w:800,dir:"ltr",glow:"#f2c661"});
+    txt(t("nnOut"), X(OUT.x), OUT.y-OUT.r-20, {s:16,w:700,c:"#ffffff"});
+    if(shown) txt(t("nnPct",{p:Math.round(shown.pct)}), X(OUT.x), OUT.y+OUT.r+22, {s:14,w:600,c:"#f2c661"});
+    // window + formula
+    txt(live? t("nnWin",{n:live.n,a:Math.max(0,Math.round(live.t-15)),b:Math.round(live.t)}) : t("nnWait"),
+        AR()? W-6 : 6, 16, {s:15,w:700,a:AR()?"right":"left",c:"#9fb4cc"});
+    let f="ŷ = Σ wᵢ·xᵢ + b";
+    if(shown){ f+="  =  "+names.map((n,i)=>ws[i].toFixed(2)+"×"+shown.parts[n].toFixed(2)).join(" + ")+"  "+(model.intercept<0?"− ":"+ ")+Math.abs(model.intercept).toFixed(2)+"  =  "+shown.score.toFixed(3); }
+    txt(f, W/2, H-14, {s:14,w:500,c:"#b9cde3",dir:"ltr"});
+  }
+  function makeParticles(){
+    parts=[]; model.names.forEach((n,i)=>{ const k=Math.round(2+model.weights[i]*16);
+      if(model.weights[i]<=0.005) return;
+      for(let j=0;j<k;j++) parts.push({e:i,u:Math.random(),v:.25+Math.random()*.2,r:1.6+model.weights[i]*3,c:COL[n]}); });
+    for(let j=0;j<10;j++) parts.push({e:-1,u:Math.random(),v:.4+Math.random()*.2,r:2.4,c:"#f2c661"});
+  }
+  return {
+    async start(){ setup(); live=null; shown=null;
+      if(!model){ try{ model=await (await fetch("/api/model")).json(); }catch(e){ return; } }
+      makeParticles(); cancelAnimationFrame(raf); t0=0; raf=requestAnimationFrame(frame); },
+    update(l){ if(!l) return; if(!live || l.n!==live.n){ live=l; flash=1; } },
+    stop(){ cancelAnimationFrame(raf); raf=0; },
+  };
+})();
+
 async function upload(blob){
-  $("busy").classList.add("show"); $("prog").style.width="3%"; $("busyTxt").textContent=t("upload");
+  $("busy").classList.add("show"); $("prog").style.width="3%"; $("busyTxt").textContent=t("upload"); NN.start();
   const fd=new FormData(); fd.append("video",blob,"answer"); fd.append("name",$("name").value.trim());
   fd.append("phone",$("phone").value.trim()); fd.append("cc",$("cc").value); fd.append("consent",$("consent").checked?"1":"0");
   fd.append("ignore",JSON.stringify(marks)); fd.append("segments",JSON.stringify(segs)); fd.append("lang",LANG);
   let r; try{ r=await (await fetch("/api/analyse",{method:"POST",body:fd})).json(); }catch(e){ r={ok:false,error:t("upErr")}; }
-  if(!r.ok){ $("busy").classList.remove("show"); $("err").textContent=r.error; return; }
+  if(!r.ok){ NN.stop(); $("busy").classList.remove("show"); $("err").textContent=r.error; return; }
   $("busyTxt").textContent=t("minute");
   const poll=async()=>{
     const j=await (await fetch("/api/job/"+r.job)).json();
-    $("prog").style.width=Math.max(3,j.progress*100)+"%";
+    $("prog").style.width=Math.max(3,j.progress*100)+"%"; NN.update(j.live);
     $("busyTxt").textContent = j.state==="queued" ? t("waiting") : t("minute");
-    if(j.state==="done"){ $("busy").classList.remove("show"); openReport(j.result); return; }
-    if(j.state==="error"){ $("busy").classList.remove("show"); $("err").textContent=j.error; return; }
+    if(j.state==="done"){ NN.stop(); $("busy").classList.remove("show"); openReport(j.result); return; }
+    if(j.state==="error"){ NN.stop(); $("busy").classList.remove("show"); $("err").textContent=j.error; return; }
     setTimeout(poll,800);
   }; poll();
 }
@@ -365,7 +638,7 @@ $("copyBtn").onclick=async()=>{const r=await (await fetch(`/api/clipboard/${curr
 $("waBtn").onclick=()=>window.open(current.links.wa_me,"_blank");
 function closeReport(){$("report").classList.remove("show");$("name").value="";$("phone").value="";$("consent").checked=false;refreshStart();window.scrollTo(0,0);}
 $("newBtn").onclick=closeReport; $("closeBtn").onclick=closeReport;
-setLang(LANG); status();
+setLang(LANG); status(); HERO.start(); BRAIN.start();
 </script>
 </body>
 </html>

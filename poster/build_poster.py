@@ -262,7 +262,7 @@ fill(S["Text Placeholder 11"], [
 ])
 geo(S["Text Placeholder 11"], 1.4, 27.65, 8.4, 11.7)
 remove(S["Picture Placeholder 4"])
-picture("/home/claude/poster/pipe-1.png", 1.4, 40.6, 8.4, 3.15, "fig-2-pipeline")
+picture("/home/claude/poster/nn_fig.png", 1.4, 40.6, 8.4, 3.15, "fig-2-pipeline")
 caption(S["fig-2-caption"], "Figure 2.", P("Pipeline. All encoders are frozen."), 1.4, 43.75, 8.4)
 
 # ---------------- middle column: results ----------------
