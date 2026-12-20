@@ -38,3 +38,7 @@ results/demo_check.csv
 # Working drafts and internal checks (kept on Drive)
 paper/paper Humaniz.docx
 paper/reference_check/
+
+# local build tools (not needed to run the project)
+paper/build/
+poster/build_poster.py

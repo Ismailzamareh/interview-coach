@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite it as below."
-title: "Interview Coach: Predicting Job-Interview Impressions from Face, Scene and Voice with Frozen Foundation Encoders and Linear Stacking"
+title: "Interview Coach: Deep Multimodal Transfer Learning for Predicting Job-Interview Impressions from Face, Scene and Voice"
 type: software
 authors:
   - family-names: Zamareh
