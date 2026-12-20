@@ -1,5 +1,5 @@
 ---
-title: "Predicting Job-Interview Impressions from Face, Scene and Voice with Frozen Foundation Encoders and Linear Stacking"
+title: "Deep Multimodal Transfer Learning for Predicting Job-Interview Impressions from Face, Scene and Voice"
 subtitle: "Full research report (extended version of the conference paper)"
 author: "Ismail Zamareh"
 date: "MSc in AI and Data Analytics, Palestine Ahliya University, Bethlehem, Palestine · ismail.zamareh@gmail.com · December 2026"
