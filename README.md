@@ -11,10 +11,8 @@ model into a practice tool.
 
 The intended use is interview **practice and feedback**, not hiring decisions (see *Limitations*).
 
-- Paper (IEEE conference format): [`paper/paper.pdf`](paper/paper.pdf), Word version [`paper/paper.docx`](paper/paper.docx),
-  and the same text in the official IEEE Word template: [`paper/paper_ieee.docx`](paper/paper_ieee.docx)
+- Paper (IEEE conference format): the paper is available on request. After publication and the project defence, the link to the published version will be added here.
 - Poster (A0, PAU template): [`poster/poster_interview_coach.pdf`](poster/poster_interview_coach.pdf), PowerPoint [`poster/poster_interview_coach.pptx`](poster/poster_interview_coach.pptx)
-- Full research report with every stage, setting and table: [`paper/full_report/full_report.pdf`](paper/full_report/full_report.pdf)
 - Research plan and decision log (Arabic): [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md), run log: [`logs/run_log.md`](logs/run_log.md)
 - How to obtain the data: [`DATA.md`](DATA.md)
 
@@ -70,8 +68,7 @@ app/              web demo (page, coach report, WhatsApp), OpenCV demo, scorer, 
 data/split.csv    person-level split (clip name, YouTube id, part); no labels
 results/          all result tables (CSV)
 figures/          all figures
-paper/            paper (PDF, Word, LaTeX, Overleaf zip, IEEE Word template), build scripts, full report
-poster/           A0 poster (PowerPoint and PDF), original illustrations, build script
+poster/           A0 poster (PowerPoint and PDF) and its illustrations
 logs/run_log.md   dated log of every run and decision
 ```
 
