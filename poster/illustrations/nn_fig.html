@@ -4,10 +4,10 @@
 const W=1120, H=440, S=3;
 const c=document.getElementById("c"); c.width=W*S; c.height=H*S; c.style.width=W+"px"; c.style.height=H+"px";
 const x=c.getContext("2d"); x.scale(S,S);
-// weights of the selected stacking model (notebook 07, official protocol, test 0.9264)
-const IN=[["Face crops","CLIP ViT-L/14",0.341,"#5fb4ff"],["Full frames","CLIP ViT-L/14",0.106,"#5fb4ff"],
- ["Audio","WavLM",0.163,"#f2c661"],["Audio","eGeMAPS (88)",0.0,"#f2c661"],["Speech text","Whisper + mpnet",0.0,"#c79bff"],
- ["All features","Ridge (all)",0.547,"#7fe0c8"]];
+// weights of the selected stacking model (final refit on train+val, results/09_modality_ablation.csv, test 0.9264)
+const IN=[["Face crops","CLIP ViT-L/14",0.325,"#5fb4ff"],["Full frames","CLIP ViT-L/14",0.147,"#5fb4ff"],
+ ["Audio","WavLM",0.183,"#f2c661"],["Audio","eGeMAPS (88)",0.0,"#f2c661"],["Speech text","Whisper + mpnet",0.0,"#c79bff"],
+ ["All features","Ridge (all)",0.506,"#7fe0c8"]];
 const R=(a,b)=>a+Math.random()*(b-a);
 // background card
 let g=x.createRadialGradient(W*.55,H*.45,20,W*.55,H*.45,W*.7); g.addColorStop(0,"#16365a"); g.addColorStop(1,"#0b1622");
