@@ -184,7 +184,7 @@ def build_model(t=None, d_face=768, d_voice=768, d_global=0, width=128, blocks=1
     mask = keras.Input((t,), name="face_mask")
     inputs = [face, voice, mask]
 
-    # each moment = its face + its voice, squeezed to `width` numbers (Dense + LayerNorm, like the course MLP)
+    # each moment = its face + its voice, squeezed to `width` numbers (Dense + LayerNorm)
     x = layers.Concatenate()([layers.LayerNormalization()(face), layers.LayerNormalization()(voice)])
     x = layers.Dropout(dropout)(x)
     x = layers.Dense(width, activation="gelu")(x)

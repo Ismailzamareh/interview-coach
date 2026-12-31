@@ -62,7 +62,7 @@ frozen MobileNetV2 0.8914, CLIP ViT-B/32 + behaviour 0.9113.
 ## Repository layout
 
 ```
-notebooks/        01–09, course lab format (explanations in Arabic, English terms)
+notebooks/        01–09, step by step (explanations in Arabic, English terms)
 src/icoach/       feature extraction, fusion, temporal model, ablation
 app/              web demo (page, coach report, WhatsApp), OpenCV demo, scorer, demo model training
 data/split.csv    person-level split (clip name, YouTube id, part); no labels
